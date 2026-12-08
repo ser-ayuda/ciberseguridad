@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Plataforma de Tests y Exámenes — Ciberseguridad Avanzada CTRD0031 / FCOI0031</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+      --outline: #38515c;
+      --outline-variant: #213138;
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--hairline);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Navigation Tabs */
+    .mode-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+    .nav-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .nav-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Panels & Tiles */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 85%, var(--on-surface));
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn-danger {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error) 22%, transparent);
+    }
+
+    /* Status chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      border: 1px solid transparent;
+    }
+    .chip-cyan { background: var(--cyan-tint); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+    .chip-sage { background: var(--sage-tint); color: var(--tertiary); border-color: color-mix(in srgb, var(--tertiary) 35%, transparent); }
+    .chip-amber { background: var(--amber-tint); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+    .chip-error { background: var(--error-tint); color: var(--error); border-color: color-mix(in srgb, var(--error) 35%, transparent); }
+
+    /* Grid layouts */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.875rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .metric-delta.is-good { color: var(--tertiary); }
+    .metric-delta.is-warn { color: var(--warning); }
+
+    .two-col-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Form Controls */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 180px;
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+    .field select, .field input[type="number"] {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+    }
+
+    /* Progress Bars */
+    .bar-track {
+      height: 8px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill.is-sage { background: var(--tertiary); }
+    .bar-fill.is-amber { background: var(--warning); }
+    .bar-fill.is-error { background: var(--error); }
+
+    /* Quiz Arena */
+    .exam-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .timer-pill {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline-strong);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .timer-pill.is-low {
+      color: var(--error);
+      border-color: var(--error);
+      background: var(--error-tint);
+    }
+    .question-text {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: var(--space-md) 0;
+      max-width: 72ch;
+    }
+    .options-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .option-btn {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: start;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .option-btn.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .option-btn.is-correct {
+      background: var(--sage-tint);
+      border-color: var(--tertiary);
+    }
+    .option-btn.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+    .opt-key {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .option-btn.is-selected .opt-key { background: var(--primary); color: var(--on-primary); }
+    .option-btn.is-correct .opt-key { background: var(--tertiary); color: var(--on-primary); }
+    .option-btn.is-wrong .opt-key { background: var(--error); color: var(--on-error); }
+
+    /* Feedback / Option Justification Box */
+    .feedback-box {
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .option-rationales {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .rationale-item {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      font-size: 0.875rem;
+    }
+    .rationale-item.is-right { border-left: 3px solid var(--tertiary); }
+    .rationale-item.is-dist { border-left: 3px solid var(--outline); }
+
+    /* Question Map Navigator */
+    .q-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .q-dot {
+      min-width: 38px;
+      height: 38px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .q-dot.is-current { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .q-dot.is-answered { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--outline); }
+    .q-dot.is-flagged { box-shadow: inset 0 -3px 0 var(--warning); }
+
+    /* Flashcards */
+    .flashcard-stage {
+      perspective: 1000px;
+      margin: var(--space-md) 0;
+    }
+    .flashcard {
+      background: var(--panel-gradient);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .flashcard:hover { border-color: var(--primary); }
+    .flashcard-q {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .flashcard-a {
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+    .data-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .data-table td.num, .data-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Code Blocks */
+    pre.code-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      overflow-x: auto;
+      color: var(--on-primary-container);
+      margin: var(--space-sm) 0 0 0;
+      line-height: 1.5;
+    }
+    code.inline {
+      font-family: var(--font-label);
+      font-size: 0.85em;
+      background: var(--background);
+      border: var(--hairline);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--primary);
+    }
+
+    /* Review cards */
+    .review-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .review-card.is-pass { border-left: 4px solid var(--tertiary); }
+    .review-card.is-fail { border-left: 4px solid var(--error); }
+
+    .hidden { display: none !important; }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 780px) {
+      .two-col-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-md); }
+      .panel { padding: var(--space-md); }
+      .flashcard { padding: var(--space-lg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="data-label">Especialidad Formativa Nivel 3 · 110 Horas · Banco de 50 Preguntas</div>
+        <h1 class="title">Evaluación Ciberseguridad Avanzada CTRD0031 / FCOI0031</h1>
+        <p class="subtitle">Plataforma interactiva autónoma para práctica por módulo, simulacros cronometrados, examen oficial con criterio Apto (70 %), tarjetas de repaso y despliegue estático en GitHub Pages.</p>
+      </div>
+      <div class="header-meta">
+        <span class="chip chip-cyan" id="header-clock-badge">Sesión: 00:00</span>
+        <button class="btn btn-secondary" type="button" onclick="exportProgressCSV()">Exportar CSV</button>
+        <button class="btn btn-danger" type="button" id="btn-reset-all" onclick="handleResetAll(this)">Reiniciar progreso</button>
+      </div>
+    </header>
+
+    <nav class="mode-nav" aria-label="Modalidades de la plataforma">
+      <button class="nav-btn is-active" type="button" data-view="dashboard" onclick="switchView('dashboard')">Panel y Estadísticas</button>
+      <button class="nav-btn" type="button" data-view="practice" onclick="switchView('practice')">Práctica por Módulo</button>
+      <button class="nav-btn" type="button" data-view="sim" onclick="switchView('sim')">Simulacro Aleatorio</button>
+      <button class="nav-btn" type="button" data-view="official" onclick="switchView('official')">Examen Final Oficial</button>
+      <button class="nav-btn" type="button" data-view="flashcards" onclick="switchView('flashcards')">Flashcards de Repaso</button>
+      <button class="nav-btn" type="button" data-view="deploy" onclick="switchView('deploy')">Despliegue GitHub Pages</button>
+    </nav>
+
+    <main id="main-content">
+      <!-- VIEW: DASHBOARD -->
+      <section id="view-dashboard" class="view-section">
+        <div class="metrics-grid" id="kpi-grid"></div>
+
+        <div class="two-col-split" style="margin-top: var(--space-lg);">
+          <div class="panel">
+            <div class="data-label">Rendimiento por competencias (M1–M5)</div>
+            <h2 class="section-title">Dominio por Módulo Formativo</h2>
+            <p class="subtitle" style="margin-bottom: var(--space-md);">Ponderación alineada con las 110 horas oficiales del programa CTRD0031 / FCOI0031. El umbral de certificación en el examen oficial es del 70 %.</p>
+            <div id="module-progress-list" style="display: grid; gap: var(--space-md);"></div>
+          </div>
+
+          <div class="panel" style="display: grid; gap: var(--space-md);">
+            <div>
+              <div class="data-label">Acceso rápido</div>
+              <h2 class="section-title">Iniciar Entrenamiento</h2>
+            </div>
+            <div class="well" style="display: grid; gap: var(--space-sm);">
+              <div class="subhead">Práctica guiada por módulo</div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Corrección inmediata y explicación técnica de las 4 opciones por pregunta.</p>
+              <button class="btn btn-primary" type="button" onclick="switchView('practice')">Abrir Práctica por Módulo</button>
+            </div>
+            <div class="well" style="display: grid; gap: var(--space-sm);">
+              <div class="subhead">Examen Final Oficial (30 preguntas · 45 min)</div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Evaluación sumativa proporcional (M1 20 %, M2 27 %, M3 20 %, M4 17 %, M5 16 %). Requiere 70 % para obtener APTO.</p>
+              <button class="btn btn-secondary" type="button" onclick="switchView('official')">Ir al Examen Oficial</button>
+            </div>
+            <div class="well">
+              <div class="data-label">Últimos intentos registrados</div>
+              <div id="recent-attempts-box" style="margin-top: var(--space-sm);"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: PRACTICE BY MODULE -->
+      <section id="view-practice" class="view-section hidden">
+        <div class="panel" style="margin-bottom: var(--space-lg);">
+          <div class="controls-row">
+            <div class="field">
+              <label for="practice-module-select">Módulo formativo</label>
+              <select id="practice-module-select" onchange="initPracticeMode()">
+                <option value="ALL">Todos los módulos (50 preguntas)</option>
+                <option value="M1">M1 · Vulnerabilidades y Pentesting (20 h)</option>
+                <option value="M2">M2 · Respuesta a Incidentes y DFIR (30 h)</option>
+                <option value="M3">M3 · Arquitecturas y Redes Defensivas (20 h)</option>
+                <option value="M4">M4 · Ingeniería Social y Phishing (20 h)</option>
+                <option value="M5">M5 · Marco Legal y Ética (20 h)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="practice-filter-select">Filtro de banco</label>
+              <select id="practice-filter-select" onchange="initPracticeMode()">
+                <option value="all">Todas las preguntas</option>
+                <option value="missed">Solo preguntas falladas anteriormente</option>
+                <option value="unseen">Solo no respondidas aún</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" type="button" onclick="shufflePracticeOrder()">Mezclar orden</button>
+          </div>
+        </div>
+
+        <div id="practice-arena" class="panel"></div>
+      </section>
+
+      <!-- VIEW: RANDOM SIMULATOR -->
+      <section id="view-sim" class="view-section hidden">
+        <div id="sim-config" class="panel">
+          <div class="data-label">Configurador de prueba cronometrada</div>
+          <h2 class="section-title">Simulacro Aleatorio Personalizable</h2>
+          <p class="subtitle" style="margin-bottom: var(--space-lg);">Selecciona la extensión, módulos incluidos y límite temporal. Al finalizar obtendrás la revisión detallada de errores con justificación técnica.</p>
+          <div class="controls-row">
+            <div class="field">
+              <label for="sim-count">Número de preguntas</label>
+              <select id="sim-count">
+                <option value="10">10 preguntas (rápido)</option>
+                <option value="20" selected>20 preguntas (estándar)</option>
+                <option value="30">30 preguntas (extenso)</option>
+                <option value="50">50 preguntas (banco completo)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sim-time">Temporizador</label>
+              <select id="sim-time">
+                <option value="10">10 minutos</option>
+                <option value="20" selected>20 minutos</option>
+                <option value="30">30 minutos</option>
+                <option value="45">45 minutos</option>
+                <option value="0">Sin límite de tiempo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sim-module">Alcance temático</label>
+              <select id="sim-module">
+                <option value="ALL">Mixto (M1–M5 proporcional)</option>
+                <option value="M1">Solo M1 · Vulnerabilidades y Pentesting</option>
+                <option value="M2">Solo M2 · Respuesta a Incidentes y DFIR</option>
+                <option value="M3">Solo M3 · Arquitecturas y Redes</option>
+                <option value="M4">Solo M4 · Ingeniería Social y Phishing</option>
+                <option value="M5">Solo M5 · Marco Legal y Ética</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="button" onclick="startSimExam()">Comenzar Simulacro</button>
+          </div>
+        </div>
+
+        <div id="sim-arena" class="panel hidden"></div>
+        <div id="sim-results" class="hidden" style="display: grid; gap: var(--space-lg);"></div>
+      </section>
+
+      <!-- VIEW: OFFICIAL FINAL EXAM -->
+      <section id="view-official" class="view-section hidden">
+        <div id="official-intro" class="panel">
+          <div class="data-label">Evaluación sumativa de la especialidad · Criterio Apto / No Apto</div>
+          <h2 class="section-title">Examen Final Oficial CTRD0031 / FCOI0031</h2>
+          <p class="subtitle">Simulación de evaluación final conforme al programa formativo de 110 horas. No muestra la corrección hasta entregar el examen completo.</p>
+          <div class="metrics-grid" style="margin: var(--space-lg) 0;">
+            <div class="well">
+              <div class="data-label">Preguntas</div>
+              <div class="metric-value">30</div>
+              <div class="metric-delta">Distribución proporcional M1–M5</div>
+            </div>
+            <div class="well">
+              <div class="data-label">Tiempo límite</div>
+              <div class="metric-value">45 min</div>
+              <div class="metric-delta">Entrega automática al expirar</div>
+            </div>
+            <div class="well">
+              <div class="data-label">Umbral de aprobación</div>
+              <div class="metric-value">70 %</div>
+              <div class="metric-delta is-good">Mínimo 21/30 para APTO</div>
+            </div>
+            <div class="well">
+              <div class="data-label">Desglose</div>
+              <div class="metric-value">5 Áreas</div>
+              <div class="metric-delta">Competencias y revisión de fallos</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="startOfficialExam()">Iniciar Examen Final Oficial</button>
+        </div>
+
+        <div id="official-arena" class="panel hidden"></div>
+        <div id="official-results" class="hidden" style="display: grid; gap: var(--space-lg);"></div>
+      </section>
+
+      <!-- VIEW: FLASHCARDS -->
+      <section id="view-flashcards" class="view-section hidden">
+        <div class="panel" style="margin-bottom: var(--space-lg);">
+          <div class="controls-row">
+            <div class="field">
+              <label for="fc-module">Módulo de repaso</label>
+              <select id="fc-module" onchange="initFlashcards()">
+                <option value="ALL">Todos los módulos (50 tarjetas)</option>
+                <option value="M1">M1 · Vulnerabilidades y Pentesting</option>
+                <option value="M2">M2 · Respuesta a Incidentes y DFIR</option>
+                <option value="M3">M3 · Arquitecturas y Redes Defensivas</option>
+                <option value="M4">M4 · Ingeniería Social y Phishing</option>
+                <option value="M5">M5 · Marco Legal y Ética</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fc-filter">Estado de estudio</label>
+              <select id="fc-filter" onchange="initFlashcards()">
+                <option value="all">Todas las tarjetas</option>
+                <option value="review">Pendientes / A repasar</option>
+                <option value="mastered">Solo dominadas</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" type="button" onclick="shuffleFlashcards()">Barajar tarjetas</button>
+          </div>
+        </div>
+        <div id="fc-stage-container" class="panel"></div>
+      </section>
+
+      <!-- VIEW: GITHUB PAGES DEPLOY GUIDE -->
+      <section id="view-deploy" class="view-section hidden">
+        <div class="panel" style="display: grid; gap: var(--space-lg);">
+          <div>
+            <div class="data-label">Arquitectura Zero-Backend · Archivo Único HTML</div>
+            <h2 class="section-title">Guía paso a paso para alojar esta plataforma en GitHub Pages</h2>
+            <p class="subtitle">Esta aplicación funciona 100 % en el navegador (HTML, CSS y JavaScript autónomos), por lo que puede publicarse gratuitamente como sitio estático en GitHub Pages sin servidor ni base de datos.</p>
+          </div>
+
+          <div class="card-grid">
+            <article class="well" style="display: grid; gap: var(--space-sm);">
+              <span class="chip chip-cyan">Paso 1 · Preparar archivo</span>
+              <div class="subhead">Renombrar a <code class="inline">index.html</code></div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Guarda este archivo HTML en una carpeta local con el nombre exacto <code class="inline">index.html</code>. GitHub Pages sirve automáticamente ese fichero como página principal.</p>
+            </article>
+
+            <article class="well" style="display: grid; gap: var(--space-sm);">
+              <span class="chip chip-cyan">Paso 2 · Crear repositorio</span>
+              <div class="subhead">Nuevo repositorio público</div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">En tu cuenta de GitHub crea un repositorio nuevo (por ejemplo, <code class="inline">ctrd0031-examenes</code>) de visibilidad pública para habilitar Pages en el plan gratuito.</p>
+            </article>
+
+            <article class="well" style="display: grid; gap: var(--space-sm);">
+              <span class="chip chip-cyan">Paso 3 · Subir ficheros</span>
+              <div class="subhead">Push a la rama <code class="inline">main</code></div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Sube <code class="inline">index.html</code> (y opcionalmente un archivo vacío <code class="inline">.nojekyll</code> para evitar procesamiento Jekyll) mediante interfaz web o Git CLI.</p>
+            </article>
+
+            <article class="well" style="display: grid; gap: var(--space-sm);">
+              <span class="chip chip-sage">Paso 4 · Activar Pages</span>
+              <div class="subhead">Settings → Pages → Branch</div>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Accede a <strong>Settings → Pages</strong>, en <em>Source</em> elige <strong>Deploy from a branch</strong>, selecciona rama <code class="inline">main</code> y carpeta <code class="inline">/ (root)</code>, y pulsa <strong>Save</strong>.</p>
+            </article>
+          </div>
+
+          <div class="two-col-split">
+            <div class="well">
+              <div class="data-label">Comandos Git recomendados (Terminal)</div>
+              <pre class="code-well">mkdir ctrd0031-examenes &amp;&amp; cd ctrd0031-examenes
+# Copia aquí el fichero descargado como index.html
+touch .nojekyll
+git init
+git branch -M main
+git add index.html .nojekyll
+git commit -m "Publica plataforma tests CTRD0031/FCOI0031"
+git remote add origin git@github.com:TU_USUARIO/ctrd0031-examenes.git
+git push -u origin main</pre>
+            </div>
+
+            <div class="well" style="display: grid; gap: var(--space-sm);">
+              <div class="data-label">Verificación y notas de aula</div>
+              <p style="margin: 0; font-size: 0.875rem;">Tras 1–2 minutos, GitHub Actions publicará la URL pública en formato <code class="inline">tu-usuario.github.io/ctrd0031-examenes/</code>.</p>
+              <table class="data-table">
+                <thead>
+                  <tr><th>Aspecto</th><th>Comportamiento en GitHub Pages</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Persistencia</td><td>Usa el almacenamiento del navegador o el shim del entorno de cuaderno según dónde se abra.</td></tr>
+                  <tr><td>Seguridad</td><td>Ejecución estática HTTPS sin backend, ideal para ordenadores de aula sin privilegios de administrador.</td></tr>
+                  <tr><td>Actualización</td><td>Cualquier <code class="inline">git push</code> actualiza la plataforma automáticamente en segundos.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <span>Programa formativo de referencia: Especialidad CTRD0031 / FCOI0031 · Ciberseguridad Avanzada (Nivel 3, 110 horas) · Marcos MITRE ATT&amp;CK, NIST CSF 2.0, NIST SP 800-61 Rev. 3, OWASP Top 10, ENS, RGPD y NIS2.</span>
+      <span class="data-label" id="bank-count-label">50 preguntas · 5 módulos</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. METADATOS DE MÓDULOS (Alineados con CTRD0031 / FCOI0031 - 110 horas)
+    // =========================================================================
+    const MODULES = {
+      M1: { code: `M1`, name: `Vulnerabilidades y Pentesting`, official: `Análisis de amenazas cibernéticas avanzadas`, hours: 20, weight: 6, color: `var(--data-1)` },
+      M2: { code: `M2`, name: `Respuesta a Incidentes y DFIR`, official: `Respuesta a incidentes cibernéticos`, hours: 30, weight: 8, color: `var(--data-2)` },
+      M3: { code: `M3`, name: `Arquitecturas y Redes Defensivas`, official: `Arquitecturas de seguridad avanzadas`, hours: 20, weight: 6, color: `var(--data-3)` },
+      M4: { code: `M4`, name: `Ingeniería Social y Phishing`, official: `Ingeniería social y concienciación`, hours: 20, weight: 5, color: `var(--data-4)` },
+      M5: { code: `M5`, name: `Marco Legal y Ética`, official: `Ética y legalidad en ciberseguridad`, hours: 20, weight: 5, color: `var(--primary)` }
+    };
+
+    // =========================================================================
+    // 2. BANCO AMPLIADO DE 50 PREGUNTAS (10 por módulo) CON JUSTIFICACIÓN POR OPCIÓN
+    // =========================================================================
+    const QUESTION_BANK = [
+      // --- M1: VULNERABILIDADES Y PENTESTING ---
+      {
+        id: `M1-01`, mod: `M1`, topic: `Fundamentos de Riesgo`,
+        q: `¿Cuál es la diferencia precisa entre una vulnerabilidad, una amenaza y un incidente en la gestión técnica de riesgos?`,
+        opts: [
+          `La vulnerabilidad es una debilidad explotable, la amenaza es el agente o suceso capaz de aprovecharla y el incidente es el hecho ya materializado que compromete la seguridad.`,
+          `La vulnerabilidad y la amenaza son sinónimos cuando un puerto TCP está abierto, mientras que el incidente solo existe si hay pérdida económica directa.`,
+          `La amenaza es una debilidad interna del software sin parchear y la vulnerabilidad es el atacante externo que ejecuta el exploit.`,
+          `Un incidente equivale automáticamente a cualquier alerta generada por el firewall antes de ser verificada.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: En CTRD0031 se distingue claramente debilidad técnica o de proceso (vulnerabilidad), potencial de daño (amenaza) y compromiso real o probable en curso (incidente).`,
+          `Incorrecta: Un puerto abierto indica exposición de servicio, no sinónimo de amenaza, y un incidente afecta a confidencialidad, integridad o disponibilidad aunque no haya pérdida económica inmediata.`,
+          `Incorrecta: Invierte los términos; la debilidad del software es la vulnerabilidad y el atacante/suceso es la amenaza.`,
+          `Incorrecta: Una alerta es una señal pendiente de triaje que puede resultar un falso positivo; no confirma por sí misma un incidente.`
+        ]
+      },
+      {
+        id: `M1-02`, mod: `M1`, topic: `Control de Acceso e IDOR`,
+        q: `En una API web autenticada, el usuario con ID 104 solicita GET /api/facturas?id=101 y el servidor devuelve la factura del cliente 101 sin error. ¿Qué vulnerabilidad se ha producido y cuál es su remediación raíz?`,
+        opts: [
+          `Cross-Site Scripting (XSS) reflejado; se corrige aplicando codificación HTML en la cabecera Content-Type.`,
+          `Broken Object Level Authorization (IDOR); se corrige verificando en el servidor que el propietario del recurso solicitado coincide con la identidad de la sesión autenticada.`,
+          `Denegación de servicio por agotamiento de sesiones; se corrige reduciendo el TTL de la cookie.`,
+          `Inyección SQL ciega; se corrige desactivando los mensajes de error de Apache.`
+        ],
+        ans: 1,
+        why: [
+          `Incorrecta: XSS implica inyección de scripts ejecutables en el navegador, no acceso indebido a registros por manipulación de identificadores.`,
+          `Correcta: Es un IDOR clásico (OWASP API1 / A01 Broken Access Control). La única remediación válida es comprobar autorización y propiedad del objeto en el backend.`,
+          `Incorrecta: El fallo no satura recursos ni depende del tiempo de vida de la cookie.`,
+          `Incorrecta: Cambiar un parámetro numérico entero para leer otro registro no requiere inyección SQL y ocultar errores no corrige la falta de autorización.`
+        ]
+      },
+      {
+        id: `M1-03`, mod: `M1`, topic: `Inyección SQL`,
+        q: `Al auditar un formulario de inicio de sesión vulnerable en laboratorio se introduce ' OR '1'='1 -- en el campo usuario. ¿Por qué el doble guion (--) resulta determinante en ciertos motores SQL?`,
+        opts: [
+          `Fuerza al servidor web a cambiar el método HTTP de POST a GET para evadir el WAF.`,
+          `Actúa como delimitador de comentario en SQL, anulando el resto de la consulta original (como la comprobación de contraseña).`,
+          `Cifra el hash MD5 de la contraseña en la base de datos para generar una colisión válida.`,
+          `Cierra la conexión TCP inmediatamente después de extraer los metadatos del esquema.`
+        ],
+        ans: 1,
+        why: [
+          `Incorrecta: Los comentarios SQL se interpretan en el motor de base de datos, no modifican los métodos del protocolo HTTP.`,
+          `Correcta: Al cerrar la cadena literal e introducir una condición siempre verdadera, el comentario -- ignora la cláusula AND password = '...' restante.`,
+          `Incorrecta: No interviene ningún algoritmo de hash ni colisión criptográfica.`,
+          `Incorrecta: No afecta al transporte TCP; manipula exclusivamente la sintaxis de la sentencia SQL.`
+        ]
+      },
+      {
+        id: `M1-04`, mod: `M1`, topic: `Reconocimiento Activo (Nmap)`,
+        q: `Durante un reconocimiento autorizado en red de laboratorio, un analista ejecuta nmap -sS -sV -p 80,443,8080 192.168.56.10. ¿Qué información aporta específicamente la combinación de -sS y -sV?`,
+        opts: [
+          `Realiza un escaneo SYN semiabierto para detectar estado de puertos e interroga banners/respuestas para identificar versión del servicio.`,
+          `Ejecuta un ataque de fuerza bruta sobre credenciales SSH y vuelca automáticamente la tabla de usuarios.`,
+          `Captura paquetes en modo promiscuo pasivo sin enviar ningún paquete hacia la IP objetivo.`,
+          `Cifra el tráfico de escaneo mediante TLS mutuo para que el IDS no genere ningún registro.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: -sS realiza escaneo TCP SYN (half-open) y -sV realiza detección de servicio y versión sobre los puertos descubiertos.`,
+          `Incorrecta: Nmap no realiza fuerza bruta salvo que se invoquen scripts NSE específicos de autenticación.`,
+          `Incorrecta: -sS es reconocimiento activo porque envía paquetes SYN al objetivo; la escucha pasiva correspondería a Wireshark o tcpdump.`,
+          `Incorrecta: El escaneo de puertos TCP no cifra el handshake SYN/SYN-ACK y sí deja rastro detectable en IDS/firewall.`
+        ]
+      },
+      {
+        id: `M1-05`, mod: `M1`, topic: `MITRE ATT&CK`,
+        q: `¿Para qué sirve principalmente la matriz MITRE ATT&CK dentro de un análisis de amenazas cibernéticas avanzadas?`,
+        opts: [
+          `Para sustituir a la legislación RGPD en la notificación de brechas ante la autoridad de control.`,
+          `Como base de conocimiento y lenguaje común para clasificar tácticas, técnicas y procedimientos (TTP) reales de adversarios.`,
+          `Para calcular automáticamente la prima del seguro de ciberriesgos mediante puntuación CVSS.`,
+          `Como herramienta automatizada de explotación de día cero en entornos productivos.`
+        ],
+        ans: 1,
+        why: [
+          `Incorrecta: MITRE ATT&CK es un marco técnico de comportamientos adversarios, no una norma jurídica ni sustituye al RGPD.`,
+          `Correcta: Permite mapear observaciones de laboratorio e incidentes (qué busca lograr el atacante y cómo lo ejecuta) con un vocabulario estándar entre Red y Blue Team.`,
+          `Incorrecta: No calcula primas ni es equivalente a la métrica CVSS de severidad de vulnerabilidades.`,
+          `Incorrecta: No es un framework ofensivo de explotación como Metasploit.`
+        ]
+      },
+      {
+        id: `M1-06`, mod: `M1`, topic: `IoC vs IoA`,
+        q: `¿Qué distingue a un Indicador de Compromiso (IoC) frente a un Indicador de Ataque (IoA)?`,
+        opts: [
+          `El IoC es una evidencia forense estática de actividad pasada (hash, IP, dominio), mientras que el IoA refleja la intención y secuencia de comportamiento en tiempo real.`,
+          `El IoC solo existe en sistemas Linux y el IoA únicamente en eventos de Microsoft Windows.`,
+          `El IoA requiere que el ransomware haya cifrado el disco por completo; el IoC es puramente preventivo.`,
+          `No existe diferencia técnica: ambos términos designan exclusivamente firmas de antivirus basadas en MD5.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Un hash SHA-256 o IP maliciosa es un IoC puntual (fácil de cambiar por el atacante); un IoA detecta patrones dinámicos como ejecución de PowerShell ofuscado seguida de movimiento lateral.`,
+          `Incorrecta: Ambos conceptos son independientes del sistema operativo.`,
+          `Incorrecta: Precisamente el IoA busca detectar la cadena de ataque en curso antes del impacto final.`,
+          `Incorrecta: Las firmas MD5 son un tipo básico de IoC, nunca un IoA conductual.`
+        ]
+      },
+      {
+        id: `M1-07`, mod: `M1`, topic: `Gestión de Vulnerabilidades (CVSS)`,
+        q: `Un servidor aislado en red interna sin acceso desde Internet presenta una vulnerabilidad con CVSS Base 9.8, mientras un portal expuesto en DMZ tiene un fallo CVSS 7.5 activamente explotado. ¿Qué criterio profesional debe guiar la priorización?`,
+        opts: [
+          `Parchear siempre primero el 9.8 porque la puntuación base CVSS es el único criterio absoluto de riesgo.`,
+          `Priorizar según contexto real: exposición, criticidad del activo, explotación activa y controles compensatorios existentes.`,
+          `Ignorar el fallo 7.5 hasta que alcance puntuación 9.0 en una revisión posterior.`,
+          `Desactivar el firewall perimetral temporalmente para verificar si ambos fallos son explotables desde Internet.`
+        ],
+        ans: 1,
+        why: [
+          `Incorrecta: La puntuación base CVSS no contempla la exposición real del activo ni la existencia de exploits públicos activos.`,
+          `Correcta: La priorización madura combina severidad técnica con exposición al ataque, amenaza activa (KEV/EPSS) e impacto de negocio.`,
+          `Incorrecta: Un fallo 7.5 expuesto y explotado activamente supone un riesgo inmediato mucho mayor.`,
+          `Incorrecta: Retirar controles perimetrales en producción agrava el riesgo y vulnera buenas prácticas básicas.`
+        ]
+      },
+      {
+        id: `M1-08`, mod: `M1`, topic: `Cross-Site Scripting (XSS)`,
+        q: `En una prueba web autorizada se introduce <img src="x" onerror="console.log('XSS')"> en un formulario de comentarios públicos y el código JavaScript se ejecuta en el navegador de cualquier visitante posterior. ¿De qué variante se trata?`,
+        opts: [
+          `XSS almacenado (Stored / Persistente).`,
+          `SSRF (Server-Side Request Forgery).`,
+          `Pass-the-Hash en Active Directory.`,
+          `Directory Traversal de solo lectura.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: El payload queda guardado en el servidor (base de datos de comentarios) y se sirve sin sanitización ni escape contextual a múltiples víctimas.`,
+          `Incorrecta: SSRF fuerza al servidor a realizar peticiones internas/externas, no ejecuta JS en clientes.`,
+          `Incorrecta: Pass-the-Hash es una técnica de movimiento lateral sobre autenticación NTLM.`,
+          `Incorrecta: Directory Traversal busca leer ficheros fuera de la ruta web raíz.`
+        ]
+      },
+      {
+        id: `M1-09`, mod: `M1`, topic: `OSINT y Reconocimiento Pasivo`,
+        q: `¿Cuál de las siguientes actividades pertenece estrictamente a la fase de reconocimiento pasivo (sin interacción directa con los servidores del objetivo)?`,
+        opts: [
+          `Consultar certificados históricos, subdominios y servicios indexados mediante Shodan, Censys y registros públicos WHOIS/DNS.`,
+          `Ejecutar dirsearch con diccionario medio contra el servidor web corporativo.`,
+          `Lanzar SQLMap con --risk=3 --level=5 sobre el endpoint /login.`,
+          `Realizar un barrido ICMP y TCP SYN contra todo el rango CIDR asignado.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Usar fuentes OSINT e indexadores de terceros recopila inteligencia sobre la superficie expuesta sin enviar tráfico directo al objetivo.`,
+          `Incorrecta: dirsearch genera cientos o miles de peticiones HTTP activas contra el servidor.`,
+          `Incorrecta: SQLMap realiza pruebas activas intrusivas que alteran logs y pueden afectar la integridad.`,
+          `Incorrecta: El barrido ICMP/SYN interactúa directamente con la pila de red objetivo.`
+        ]
+      },
+      {
+        id: `M1-10`, mod: `M1`, topic: `Seguridad en APIs y Desarrollo Seguro`,
+        q: `En un pipeline CI/CD moderno dentro de un ciclo SSDLC, ¿qué diferencia operativa existe entre SAST, DAST y SCA?`,
+        opts: [
+          `SAST analiza código fuente en reposo, DAST prueba la aplicación en ejecución desde el exterior y SCA audita dependencias y librerías de terceros.`,
+          `SAST solo funciona en contenedores Docker, DAST sustituye al pentesting manual y SCA cifra las claves API.`,
+          `DAST inspecciona el código fuente sin compilarlo y SAST intercepta tráfico en tiempo real como un WAF.`,
+          `Los tres acrónimos designan exactamente la misma prueba de caja negra sobre puertos abiertos.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Static (código/caja blanca), Dynamic (ejecución/caja negra) y Software Composition Analysis (vulnerabilidades CVEs y licencias en librerías) se complementan en el SSDLC.`,
+          `Incorrecta: SAST es independiente de Docker, DAST no sustituye la lógica de negocio de una auditoría manual y SCA no gestiona secretos.`,
+          `Incorrecta: Invierte las definiciones de análisis estático y dinámico.`,
+          `Incorrecta: Evalúan capas distintas del ciclo de desarrollo.`
+        ]
+      },
+
+      // --- M2: RESPUESTA A INCIDENTES Y DFIR ---
+      {
+        id: `M2-01`, mod: `M2`, topic: `Ciclo de Vida de Respuesta`,
+        q: `Conforme a NIST SP 800-61 y la metodología operativa de respuesta a incidentes, ¿cuál es el orden lógico de fases tras detectar una alerta sospechosa?`,
+        opts: [
+          `Formatear el equipo inmediatamente, reiniciar el dominio y redactar el informe al mes siguiente.`,
+          `Detección y análisis (triaje), contención y preservación de evidencias, erradicación de causa raíz, recuperación verificada y lecciones aprendidas.`,
+          `Recuperar copias de seguridad sobre el equipo infectado antes de investigar cómo entró el atacante.`,
+          `Publicar el fallo en redes sociales para advertir a los clientes antes de validar si la alerta es falsa.`
+        ],
+        ans: 1,
+        why: [
+          `Incorrecta: Formatear sin preservar evidencias destruye la capacidad de conocer la causa raíz, el alcance y la posible persistencia.`,
+          `Correcta: Permite confirmar el incidente, frenar la propagación protegiendo pruebas volátiles, eliminar persistencia/vector de entrada, restaurar de forma segura y mejorar controles.`,
+          `Incorrecta: Restaurar sin erradicar la vía de entrada provoca la reinfección inmediata.`,
+          `Incorrecta: Toda comunicación debe esperar a la validación técnica y coordinarse con dirección/legal.`
+        ]
+      },
+      {
+        id: `M2-02`, mod: `M2`, topic: `Auditoría Windows (Event Logs)`,
+        q: `Al analizar el visor de eventos de Seguridad de Windows tras una posible intrusión, ¿qué indican los códigos de evento 4624 y 4625 y por qué importa el campo Logon Type?`,
+        opts: [
+          `4624 es inicio de sesión correcto y 4625 fallido; el Logon Type distingue si el acceso fue local, por red (Type 3) o escritorio remoto RDP (Type 10).`,
+          `4624 indica creación de un servicio nuevo y 4625 borrado del registro de auditoría.`,
+          `Ambos corresponden a actualizaciones automáticas de Windows Defender sin relevancia forense.`,
+          `4625 confirma siempre una infección por ransomware cifrador de archivos.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Correlacionar 4625 seguidos de 4624 con su IP de origen y Logon Type (p. ej. Type 3 SMB/red vs Type 10 RDP) es clave en el triaje de compromiso de credenciales.`,
+          `Incorrecta: La instalación de un servicio suele registrarse como evento 7045 (System) o 4697, y el borrado de logs como 1102.`,
+          `Incorrecta: Son eventos nucleares de autenticación de cuentas.`,
+          `Incorrecta: Muchos 4625 pueden deberse a fuerza bruta o incluso a un servicio mal configurado con contraseña caducada.`
+        ]
+      },
+      {
+        id: `M2-03`, mod: `M2`, topic: `Orden de Volatilidad`,
+        q: `Al intervenir un servidor Linux sospechoso de compromiso activo sin apagarlo, ¿qué evidencia debe capturarse primero según el principio forense de volatilidad?`,
+        opts: [
+          `Las copias de seguridad almacenadas en cintas o discos externos desconectados.`,
+          `Registros de CPU, memoria RAM, tabla de conexiones de red y procesos activos, antes que el almacenamiento en disco.`,
+          `Las etiquetas físicas del bastidor y el inventario en papel del centro de datos.`,
+          `Los archivos PDF antiguos de políticas corporativas.`
+        ],
+        ans: 1,
+        why: [
+          `Incorrecta: Las copias offline no cambian si el sistema sigue encendido; son persistentes.`,
+          `Correcta: Memoria RAM, sockets abiertos y procesos desaparecen al reiniciar o con el paso de segundos/minutos, por lo que tienen prioridad máxima frente al disco.`,
+          `Incorrecta: No tienen volatilidad técnica.`,
+          `Incorrecta: No son artefactos volátiles de ejecución.`
+        ]
+      },
+      {
+        id: `M2-04`, mod: `M2`, topic: `Análisis Forense de Memoria`,
+        q: `¿Qué herramienta especializada de DFIR permite analizar un volcado de memoria RAM para detectar procesos ocultos, DLL inyectadas y conexiones activas sin depender del sistema operativo vivo?`,
+        opts: [
+          `Volatility`,
+          `Certbot`,
+          `Fail2ban`,
+          `UFW`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Volatility es el framework estándar de análisis forense de memoria volátil en Windows y Linux.`,
+          `Incorrecta: Certbot automatiza la emisión y renovación de certificados TLS (Let's Encrypt).`,
+          `Incorrecta: Fail2ban bloquea IPs tras múltiples intentos fallidos leyendo logs en tiempo real.`,
+          `Incorrecta: UFW es una interfaz de configuración de cortafuegos en Linux.`
+        ]
+      },
+      {
+        id: `M2-05`, mod: `M2`, topic: `Integridad y Cadena de Custodia`,
+        q: `¿Por qué se calcula el hash criptográfico (p. ej. SHA-256) inmediatamente al adquirir una imagen de disco o un archivo de logs en un incidente?`,
+        opts: [
+          `Para comprimir el archivo al 10 % de su tamaño original antes de enviarlo por correo.`,
+          `Para garantizar matemáticamente la integridad de la evidencia y demostrar en la cadena de custodia que no ha sido alterada durante su traslado o análisis.`,
+          `Para descifrar el payload de un ransomware sin conocer la clave privada del atacante.`,
+          `Para eliminar automáticamente los datos personales del RGPD contenidos en el fichero.`
+        ],
+        ans: 1,
+        why: [
+          `Incorrecta: Un hash produce un resumen de longitud fija, no comprime ni permite recuperar el contenido original.`,
+          `Correcta: Cualquier modificación de un solo bit altera por completo el SHA-256, permitiendo verificar autenticidad e integridad junto al registro de quién, cuándo y cómo manipuló la prueba.`,
+          `Incorrecta: Los algoritmos hash son unidireccionales y no sirven para descifrar archivos.`,
+          `Incorrecta: No anonimiza ni elimina datos personales del archivo original.`
+        ]
+      },
+      {
+        id: `M2-06`, mod: `M2`, topic: `SIEM y Correlación`,
+        q: `En un SOC, ¿qué función principal cumple un sistema SIEM frente a un visor de logs local aislado en un único servidor?`,
+        opts: [
+          `Centraliza, normaliza y correlaciona en tiempo real eventos heterogéneos (firewall, EDR, AD, Linux, web) para detectar ataques multietapa.`,
+          `Reemplaza la necesidad de copias de seguridad mediante compresión en disco local.`,
+          `Parchea automáticamente el kernel de Linux sin necesidad de reiniciar los servidores.`,
+          `Bloquea correos de phishing directamente en la bandeja del usuario sin registrar alertas.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La correlación multi-fuente permite unir piezas (p. ej., correo sospechoso + ejecución en endpoint + conexión saliente en firewall) imposibles de ver en un único log local.`,
+          `Incorrecta: Un SIEM almacena telemetría de seguridad, no es una solución de backup y restauración operativa.`,
+          `Incorrecta: No gestiona parches de sistema operativo.`,
+          `Incorrecta: Esa función corresponde a una pasarela de correo seguro (SEG), no a un SIEM.`
+        ]
+      },
+      {
+        id: `M2-07`, mod: `M2`, topic: `Triaje en Sistemas Linux`,
+        q: `Durante el triaje en un servidor Ubuntu comprometido, ¿qué comando permite inspeccionar sockets TCP/UDP en escucha junto con los procesos asociados?`,
+        opts: [
+          `ss -tulpen`,
+          `chmod 777 /etc/shadow`,
+          `mkfs.ext4 /dev/sda1`,
+          `rm -rf /var/log/*`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: ss -tulpen muestra puertos TCP/UDP en escucha, direcciones locales/remotas y UID/proceso propietario sin alterar el sistema.`,
+          `Incorrecta: Otorga permisos totales de lectura/escritura a todo el mundo sobre el archivo de hashes de contraseñas.`,
+          `Incorrecta: Formatea la partición y destruye el sistema y las pruebas.`,
+          `Incorrecta: Borra los registros necesarios para investigar el incidente.`
+        ]
+      },
+      {
+        id: `M2-08`, mod: `M2`, topic: `Contención vs Erradicación`,
+        q: `Tras confirmar que una máquina virtual de laboratorio ejecuta una puerta trasera persistente en cron, un técnico desconecta su adaptador de red pero aún no ha eliminado la tarea programada ni rotado las credenciales expuestas. ¿En qué fase se encuentra?`,
+        opts: [
+          `Contención: ha limitado la propagación y comunicación externa, pero aún falta la erradicación.`,
+          `Recuperación final: el servicio ya puede volver a producción sin cambios.`,
+          `Lecciones aprendidas: el incidente está cerrado documentalmente.`,
+          `Reconocimiento pasivo OSINT.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Aislar de la red contiene el daño sin destruir la evidencia, mientras que eliminar la persistencia en cron y revocar credenciales pertenece a la erradicación.`,
+          `Incorrecta: Reconectar una máquina con puerta trasera activa reabre el compromiso.`,
+          `Incorrecta: Las lecciones aprendidas ocurren tras completar la recuperación.`,
+          `Incorrecta: Es una fase ofensiva externa, ajena a la respuesta interna.`
+        ]
+      },
+      {
+        id: `M2-09`, mod: `M2`, topic: `Continuidad: RTO y RPO`,
+        q: `Una organización define para su base de datos crítica un RPO de 1 hora y un RTO de 4 horas. ¿Qué significa exactamente tras un incidente de ransomware?`,
+        opts: [
+          `Puede tolerar como máximo perder 1 hora de datos recientes desde la última copia válida y debe restablecer el servicio en menos de 4 horas.`,
+          `El atacante dispone de 1 hora para pedir rescate y 4 horas para exfiltrar la base de datos.`,
+          `Las copias de seguridad se cifran cada 4 horas y se borran tras 1 hora.`,
+          `El equipo SOC debe responder alertas en 1 hora y cerrar el informe legal en 4 horas.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Recovery Point Objective (RPO) fija la pérdida máxima admisible de datos en el tiempo; Recovery Time Objective (RTO) fija el tiempo máximo admisible de caída del servicio.`,
+          `Incorrecta: No tienen relación con plazos de extorsión del atacante.`,
+          `Incorrecta: Confunde frecuencia de copia y retención con métricas de continuidad.`,
+          `Incorrecta: Son métricas de disponibilidad de negocio, no SLAs de redacción documental.`
+        ]
+      },
+      {
+        id: `M2-10`, mod: `M2`, topic: `Erradicación en Ransomware`,
+        q: `Al recuperar servidores Windows después de un incidente por ransomware o robo de sesión privilegiada, ¿qué riesgo grave ocurre si se restaura una copia sin validar previamente la causa raíz y limpiar los puntos de restauración?`,
+        opts: [
+          `Que el malware o la persistencia oculta en snapshots/cuentas comprometidas vuelva a ejecutarse o el atacante reingrese por la misma brecha.`,
+          `Que los hashes SHA-256 de los archivos restaurados se vuelvan automáticamente incompatibles con HTTPS.`,
+          `Que el sistema operativo cambie su arquitectura de 64 bits a 32 bits.`,
+          `Ninguno, porque cualquier copia de seguridad de los últimos 30 días siempre está libre de persistencia.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Los atacantes suelen establecer persistencia días o semanas antes del cifrado final; restaurar a ciegas sin parchear, rotar secretos ni verificar copias limpias perpetúa el compromiso.`,
+          `Incorrecta: Los hashes no tienen relación con la compatibilidad del protocolo HTTPS.`,
+          `Incorrecta: Restaurar ficheros no cambia la arquitectura hardware ni del SO.`,
+          `Incorrecta: Las copias recientes pueden contener el implante dormido o estar también cifradas/corruptas.`
+        ]
+      },
+
+      // --- M3: ARQUITECTURAS DE SEGURIDAD Y REDES DEFENSIVAS ---
+      {
+        id: `M3-01`, mod: `M3`, topic: `Defensa en Profundidad y Segmentación`,
+        q: `¿Cuál es el propósito arquitectónico de ubicar un servidor web público dentro de una DMZ (zona desmilitarizada) separada de la red interna de bases de datos?`,
+        opts: [
+          `Contener el impacto si el servidor expuesto es comprometido, impidiendo acceso directo a la red interna mediante reglas estrictas de firewall entre zonas.`,
+          `Evitar la necesidad de aplicar parches de seguridad al servidor web porque la DMZ cifra todo el código fuente.`,
+          `Permitir que cualquier usuario de Internet acceda directamente por SSH a la base de datos interna.`,
+          `Sustituir el protocolo TCP/IP por direcciones MAC en todo el tráfico de Internet.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La segmentación por zonas de confianza y el principio de defensa en profundidad obligan al atacante a superar múltiples capas y matrices de flujo controladas.`,
+          `Incorrecta: La segmentación mitiga el movimiento lateral, pero nunca sustituye al endurecimiento y parcheo del servidor.`,
+          `Incorrecta: Lograría exactamente el efecto contrario al deseado en seguridad.`,
+          `Incorrecta: Las redes enrutadas entre zonas operan en capa 3 (IP) y capa 4/7 en el cortafuegos.`
+        ]
+      },
+      {
+        id: `M3-02`, mod: `M3`, topic: `Arquitectura Zero Trust (NIST SP 800-207)`,
+        q: `¿Qué principio fundamental define a una arquitectura Zero Trust (Confianza Cero) frente al modelo perimetral clásico?`,
+        opts: [
+          `Ningún usuario, dispositivo o flujo de red es confiable por defecto por estar dentro de la red corporativa; toda petición se autentica y autoriza de forma continua según contexto y mínimo privilegio.`,
+          `Todo el tráfico procedente de la LAN interna tiene acceso administrativo total sin MFA para no frenar la productividad.`,
+          `Se eliminan todos los cifrados TLS internos porque la red física ya se considera invulnerable.`,
+          `Solo se permite trabajar sin contraseña cuando el equipo está conectado mediante VPN tradicional.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: "Nunca confiar, siempre verificar" implica microsegmentación, evaluación continua de identidad y estado del dispositivo, y acceso mínimo por aplicación (ZTNA).`,
+          `Incorrecta: Confiar implícitamente en la LAN interna es justamente la debilidad del modelo castillo-y-foso clásico.`,
+          `Incorrecta: Zero Trust exige cifrado de comunicaciones incluso en redes internas.`,
+          `Incorrecta: Sustituye la confianza amplia de VPN por acceso granular verificado con MFA y postura del endpoint.`
+        ]
+      },
+      {
+        id: `M3-03`, mod: `M3`, topic: `Aislamiento de Laboratorios Docker`,
+        q: `En las prácticas de laboratorio CTRD0031, ¿por qué se exige publicar el puerto del contenedor vulnerable mediante -p 127.0.0.1:8080:80 en lugar de -p 8080:80?`,
+        opts: [
+          `Porque 127.0.0.1 enlaza el servicio únicamente a la interfaz loopback local, evitando exponer una aplicación intencionadamente vulnerable al resto de la red del aula o corporativa.`,
+          `Porque Docker prohíbe ejecutar contenedores HTTP en interfaces Ethernet estándar.`,
+          `Porque la dirección 127.0.0.1 activa automáticamente un certificado TLS emitido por una CA pública.`,
+          `Porque duplica la memoria RAM asignada al contenedor en VirtualBox.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Publicar sin IP de enlace expone el puerto en 0.0.0.0 (todas las interfaces); vincular a 127.0.0.1 garantiza contención estrictamente local.`,
+          `Incorrecta: Docker puede enlazar puertos en cualquier interfaz de red si no se restringe explícitamente.`,
+          `Incorrecta: 127.0.0.1 es una dirección de retorno sin relación con certificados TLS.`,
+          `Incorrecta: Es un parámetro de red, no de asignación de memoria.`
+        ]
+      },
+      {
+        id: `M3-04`, mod: `M3`, topic: `Bastionado en Windows`,
+        q: `En un dominio corporativo Windows, ¿qué problema crítico resuelve implementar LAPS (Local Administrator Password Solution) junto con Windows Defender Credential Guard?`,
+        opts: [
+          `LAPS asigna contraseñas locales únicas y rotadas automáticamente por equipo (frenando movimiento lateral con la misma clave) y Credential Guard aísla secretos NTLM/Kerberos mediante virtualización.`,
+          `Convierten todos los servidores Windows en distribuciones Debian Linux de forma transparente.`,
+          `Desactivan la auditoría de eventos 4624/4625 para ahorrar espacio en el disco C:.`,
+          `Permiten compartir una única contraseña de administrador local idéntica en los 500 ordenadores de la empresa.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Son controles clave del temario de bastionado Windows: eliminan contraseñas locales compartidas (Pass-the-Hash masivo) y protegen LSASS contra volcado de credenciales.`,
+          `Incorrecta: Son tecnologías nativas de seguridad en Windows.`,
+          `Incorrecta: No desactivan la auditoría de eventos.`,
+          `Incorrecta: LAPS busca precisamente eliminar contraseñas compartidas.`
+        ]
+      },
+      {
+        id: `M3-05`, mod: `M3`, topic: `Bastionado en Linux`,
+        q: `Al endurecer el acceso administrativo remoto de un servidor Ubuntu en producción, ¿cuál es la configuración recomendada para el servicio SSH (/etc/ssh/sshd_config)?`,
+        opts: [
+          `Deshabilitar PermitRootLogin (no), exigir autenticación mediante clave pública (desactivar PasswordAuthentication si procede) y limitar usuarios autorizados.`,
+          `Habilitar PermitRootLogin yes con contraseña vacía para agilizar intervenciones de emergencia.`,
+          `Sustituir SSH por Telnet en el puerto 23 porque consume menos CPU.`,
+          `Añadir NOPASSWD: ALL a todos los usuarios del sistema en /etc/sudoers.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Impide ataques de fuerza bruta directos sobre root, refuerza la trazabilidad individual antes de escalar con sudo y eleva el coste del acceso no autorizado.`,
+          `Incorrecta: Exponer root con contraseña débil o vacía es una vulnerabilidad crítica.`,
+          `Incorrecta: Telnet transmite credenciales y comandos en texto claro.`,
+          `Incorrecta: Conceder sudo sin contraseña a todos los usuarios destruye el principio de mínimo privilegio.`
+        ]
+      },
+      {
+        id: `M3-06`, mod: `M3`, topic: `IDS vs IPS y NGFW`,
+        q: `¿Cuál es la diferencia operativa clave entre un IDS (Sistema de Detección de Intrusiones) y un IPS (Sistema de Prevención de Intrusiones)?`,
+        opts: [
+          `El IDS monitoriza tráfico (habitualmente en copia/SPAN) y genera alertas sin bloquearlo, mientras el IPS se sitúa en línea (inline) y puede descartar o bloquear paquetes maliciosos en tiempo real.`,
+          `El IDS solo analiza discos duros apagados y el IPS únicamente escanea correos electrónicos salientes.`,
+          `El IPS nunca produce falsos positivos y el IDS siempre bloquea el tráfico sospechoso automáticamente.`,
+          `El IDS sustituye por completo al cifrado TLS en aplicaciones web.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La posición en red (fuera de banda vs en línea) determina si solo alerta (IDS) o interviene activamente bloqueando sesiones (IPS), donde un falso positivo puede cortar servicio legítimo.`,
+          `Incorrecta: Ambos analizan tráfico de red en tiempo real.`,
+          `Incorrecta: Ningún sistema está libre de falsos positivos; por eso el ajuste fino en IPS es crítico.`,
+          `Incorrecta: No realizan cifrado de aplicaciones.`
+        ]
+      },
+      {
+        id: `M3-07`, mod: `M3`, topic: `Seguridad en la Nube`,
+        q: `Según el modelo de responsabilidad compartida en la nube, ¿qué diferencia existe entre IaaS, PaaS y SaaS respecto a los parches del sistema operativo y el control de los datos?`,
+        opts: [
+          `En IaaS el cliente gestiona el SO, red virtual, identidades y datos; en PaaS el proveedor parchea el SO y el cliente asegura su app y datos; y en los tres modelos el cliente siempre es responsable de sus datos y accesos IAM.`,
+          `Al contratar cualquier servicio cloud (IaaS/PaaS/SaaS), el proveedor asume el 100 % de la seguridad de contraseñas, datos y configuraciones del cliente.`,
+          `En SaaS el cliente debe compilar y parchear manualmente el hipervisor físico del proveedor.`,
+          `La responsabilidad compartida significa que ni el proveedor ni el cliente tienen obligaciones legales bajo RGPD.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: A medida que sube la abstracción (IaaS → PaaS → SaaS) el proveedor gestiona más infraestructura, pero la clasificación de datos, MFA, IAM y configuración segura nunca dejan de ser responsabilidad del cliente.`,
+          `Incorrecta: Es uno de los malentendidos más frecuentes que provocan brechas por buckets públicos o IAM mal configurado.`,
+          `Incorrecta: En SaaS el cliente apenas configura usuarios y permisos de la aplicación.`,
+          `Incorrecta: El RGPD delimita claramente obligaciones del responsable y del encargado del tratamiento.`
+        ]
+      },
+      {
+        id: `M3-08`, mod: `M3`, topic: `PKI y Certificados Digitales`,
+        q: `En una infraestructura de clave pública (PKI) y conexiones HTTPS/TLS, ¿qué verifica el navegador mediante la cadena de certificación y qué ocurre si una clave privada de servidor se filtra?`,
+        opts: [
+          `Verifica que el certificado está firmado por una Autoridad de Certificación (CA) de confianza, vigente y coincide con el dominio; si la clave privada se filtra, debe revocarse (CRL/OCSP) y emitirse una nueva.`,
+          `Verifica únicamente que el servidor tenga el puerto 80 abierto y no requiere revocación ante filtración.`,
+          `Envía la clave privada del servidor en claro a todos los clientes para acelerar el handshake.`,
+          `Convierte automáticamente los certificados caducados en válidos durante 10 años más.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La confianza en PKI descansa en la firma de la CA, validez temporal, correspondencia de dominio (SAN) y mecanismos de revocación ante compromiso de la clave privada.`,
+          `Incorrecta: HTTPS opera normalmente sobre 443 y una clave filtrada permite suplantación o descifrado si no hay PFS.`,
+          `Incorrecta: La clave privada jamás debe salir del servidor protegido.`,
+          `Incorrecta: Los certificados caducados generan advertencia de seguridad y fallo de validación.`
+        ]
+      },
+      {
+        id: `M3-09`, mod: `M3`, topic: `Redes Inalámbricas`,
+        q: `¿Qué riesgo presenta un "Rogue AP" o ataque "Evil Twin" en una red inalámbrica corporativa y qué medida arquitectónica lo mitiga eficazmente?`,
+        opts: [
+          `Un punto de acceso falso suplanta el SSID legítimo para interceptar tráfico o capturar credenciales; se mitiga con WPA3/WPA2-Enterprise (802.1X con validación de certificado de servidor) y detección WIPS.`,
+          `Aumenta la velocidad del Wi-Fi gratuitamente sin riesgos de interceptación.`,
+          `Se mitiga únicamente ocultando el nombre del SSID y usando cifrado WEP de 64 bits.`,
+          `Solo afecta a cables Ethernet de fibra óptica.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Si los clientes validan el certificado RADIUS mediante 802.1X (EAP-TLS/PEAP), un Evil Twin no puede completar la autenticación ni engañar al equipo.`,
+          `Incorrecta: Su objetivo es capturar credenciales o realizar Man-in-the-Middle.`,
+          `Incorrecta: WEP es trivialmente descifrable en minutos y ocultar el SSID no ofrece seguridad real.`,
+          `Incorrecta: Es una amenaza propia de redes inalámbricas 802.11.`
+        ]
+      },
+      {
+        id: `M3-10`, mod: `M3`, topic: `Mitigación de DDoS`,
+        q: `Un servicio web sufre un ataque DDoS de capa de aplicación (HTTP flood) que agota los hilos del servidor mediante miles de peticiones legítimas en apariencia. ¿Qué medida resulta más efectiva que un simple firewall stateless?`,
+        opts: [
+          `Desplegar balanceo/CDN con absorción perimetral en la nube, limitación de tasa (rate limiting) por sesión y reglas WAF de comportamiento.`,
+          `Abrir más puertos TCP en el router de entrada para repartir el tráfico.`,
+          `Aumentar el tiempo de espera (timeout) de Apache a 600 segundos por conexión.`,
+          `Desactivar DNS para que nadie pueda resolver el dominio nunca más.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Los ataques de capa 7 imitan conexiones TCP válidas, por lo que requieren inspección L7, rate limiting, desafíos y scrubbing en borde/CDN.`,
+          `Incorrecta: Abrir puertos aumenta la superficie de exposición sin mitigar el agotamiento HTTP.`,
+          `Incorrecta: Aumentar el timeout facilita aún más que el atacante mantenga ocupados todos los slots del servidor (como en Slowloris).`,
+          `Incorrecta: Apagar el DNS equivale a provocar uno mismo la denegación de servicio total.`
+        ]
+      },
+
+      // --- M4: INGENIERÍA SOCIAL Y PHISHING ---
+      {
+        id: `M4-01`, mod: `M4`, topic: `Principios Psicológicos`,
+        q: `¿Qué combinación de disparadores psicológicos explota habitualmente un correo de BEC (Business Email Compromise) dirigido al departamento financiero solicitando una transferencia urgente?`,
+        opts: [
+          `Autoridad (suplantando al CEO o dirección) y urgencia/presión temporal para eludir los controles habituales de verificación.`,
+          `Curiosidad técnica mediante exploits de kernel en memoria compartida.`,
+          `Cifrado asimétrico de disco para impedir la lectura de la bandeja de entrada.`,
+          `Escaneo de puertos UDP desde una dirección IP de laboratorio.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: El fraude BEC combina respeto a la jerarquía (autoridad), prisa artificial ("antes de cierre bancario") y confidencialidad ("operación reservada") para saltar el doble control.`,
+          `Incorrecta: BEC es un ataque centrado en el factor humano, no un exploit de kernel.`,
+          `Incorrecta: Eso describiría ransomware, no un engaño BEC.`,
+          `Incorrecta: Pertenece al reconocimiento técnico de red.`
+        ]
+      },
+      {
+        id: `M4-02`, mod: `M4`, topic: `Modalidades de Ingeniería Social`,
+        q: `¿Cómo se denominan respectivamente un fraude telefónico por voz, un engaño por SMS y el uso malicioso de códigos QR para redirigir a páginas falsas?`,
+        opts: [
+          `Vishing, smishing y quishing.`,
+          `Whaling, tailgating y sniffing.`,
+          `Pretexting, pharming y SQLi.`,
+          `Baiting, keylogging y pivoting.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Voice phishing (vishing), SMS phishing (smishing) y QR phishing (quishing) son las variantes multicanal principales estudiadas en el Módulo 4.`,
+          `Incorrecta: Whaling apunta a altos directivos, tailgating es intrusión física siguiendo a alguien y sniffing captura paquetes.`,
+          `Incorrecta: Pretexting inventa una historia de cobertura, pharming manipula resolución DNS/hosts y SQLi ataca bases de datos.`,
+          `Incorrecta: Baiting usa un cebo (ej. USB), keylogging registra pulsaciones y pivoting salta entre redes.`
+        ]
+      },
+      {
+        id: `M4-03`, mod: `M4`, topic: `Autenticación de Correo (SPF/DKIM/DMARC)`,
+        q: `Al inspeccionar las cabeceras de un correo sospechoso, ¿qué validan conjuntamente SPF, DKIM y DMARC?`,
+        opts: [
+          `SPF define qué IPs pueden enviar en nombre del dominio, DKIM firma criptográficamente el mensaje garantizando integridad/origen y DMARC establece la política ante fallos y alineación de dominios.`,
+          `Cifran de extremo a extremo todos los archivos PDF adjuntos con la contraseña del destinatario.`,
+          `Analizan en sandbox el código JavaScript contenido dentro de los formularios de la web corporativa.`,
+          `Verifican que el usuario final haya completado el curso anual de concienciación.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Son los tres pilares técnicos contra el spoofing de dominio; la alineación DMARC con política p=reject o p=quarantine frena la suplantación directa del dominio propio.`,
+          `Incorrecta: No cifran el contenido de adjuntos (eso sería S/MIME o PGP).`,
+          `Incorrecta: No realizan análisis dinámico en sandbox web.`,
+          `Incorrecta: Son controles DNS/criptográficos del protocolo SMTP.`
+        ]
+      },
+      {
+        id: `M4-04`, mod: `M4`, topic: `Análisis de Enlaces y Dominios`,
+        q: `Un empleado recibe un correo aparentemente de su banco con el enlace https://portal-soporte.banca-ejemplo.com.verificacion-segura.info/login. ¿Cuál es el dominio real al que se conectará el navegador?`,
+        opts: [
+          `verificacion-segura.info`,
+          `banca-ejemplo.com`,
+          `portal-soporte`,
+          `login`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La jerarquía DNS se lee de derecha a izquierda antes de la primera barra (/): el dominio registrable real es verificacion-segura.info, siendo lo anterior meros subdominios señuelo.`,
+          `Incorrecta: banca-ejemplo.com actúa aquí como un subdominio controlado por el propietario de verificacion-segura.info.`,
+          `Incorrecta: Es el subdominio más a la izquierda.`,
+          `Incorrecta: Es la ruta (path) de la URL tras el dominio.`
+        ]
+      },
+      {
+        id: `M4-05`, mod: `M4`, topic: `Técnicas Físicas (Baiting y Tailgating)`,
+        q: `Un atacante deja deliberadamente varias memorias USB etiquetadas como "Nóminas 2026" en el aparcamiento de la empresa esperando que alguien las conecte a su PC corporativo. ¿Qué técnica está aplicando?`,
+        opts: [
+          `Baiting (cebo).`,
+          `Tailgating (colarse físicamente tras un empleado por una puerta con control de acceso).`,
+          `Quid pro quo.`,
+          `Spear phishing por cabecera SMTP.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: El baiting utiliza la curiosidad o codicia mediante un soporte físico o descarga atractiva ("cebo") infectada.`,
+          `Incorrecta: Tailgating consiste en acceder físicamente a zonas restringidas aprovechando la cortesía de quien mantiene la puerta abierta.`,
+          `Incorrecta: Quid pro quo ofrece un supuesto beneficio o soporte técnico ("te llamo de TI para arreglar tu incidencia") a cambio de credenciales o acceso.`,
+          `Incorrecta: No utiliza correo electrónico.`
+        ]
+      },
+      {
+        id: `M4-06`, mod: `M4`, topic: `Defensa ante BEC y Cambio de IBAN`,
+        q: `Una empresa recibe por correo electrónico una petición de un proveedor habitual solicitando cambiar la cuenta bancaria (IBAN) para pagar una factura pendiente. ¿Qué control organizativo resulta más eficaz para evitar el fraude?`,
+        opts: [
+          `Verificación fuera de banda (out-of-band): confirmar el cambio llamando a un teléfono ya registrado en el ERP/contrato, nunca usando el número ni respondiendo al propio correo recibido.`,
+          `Responder al mismo correo preguntando "¿Es usted realmente el proveedor?".`,
+          `Comprobar únicamente que el logotipo del PDF adjunto tiene buena resolución gráfica.`,
+          `Realizar la transferencia inmediata si el correo incluye firma HTML elegante.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Si la cuenta del proveedor o del empleado fue comprometida (o hay typosquatting), responder por el mismo canal valida al atacante; la verificación por canal independiente verificado bloquea el BEC.`,
+          `Incorrecta: El atacante leerá y responderá confirmando el engaño.`,
+          `Incorrecta: Copiar logotipos corporativos es trivial.`,
+          `Incorrecta: Las firmas HTML son texto plano/código manipulable por cualquiera.`
+        ]
+      },
+      {
+        id: `M4-07`, mod: `M4`, topic: `MFA Resistente a Phishing`,
+        q: `¿Por qué la autenticación multifactor (MFA) basada en códigos SMS o notificaciones Push simples puede verse comprometida en campañas avanzadas de phishing, y qué alternativa es más robusta?`,
+        opts: [
+          `Un proxy inverso (AiTM) puede capturar cookie de sesión y código en tiempo real o sufrir fatiga de Push; la alternativa resistente a phishing es FIDO2/WebAuthn (llaves físicas o passkeys vinculadas al origen).`,
+          `Porque los SMS utilizan TLS 1.3 obligatorio que impide su lectura al usuario legítimo.`,
+          `La alternativa más segura frente a AiTM es volver a usar solo contraseñas de 6 caracteres sin MFA.`,
+          `Los tokens físicos FIDO2 envían la contraseña maestra en texto claro dentro de cada correo.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: FIDO2/WebAuthn realiza una firma criptográfica vinculada criptográficamente al dominio real en el navegador, impidiendo que un sitio proxy falso reutilice el desafío.`,
+          `Incorrecta: Los SMS viajan por redes telefónicas SS7/Diameter sin cifrado extremo a extremo ni vinculación al dominio web.`,
+          `Incorrecta: Eliminar el MFA reduce drásticamente la seguridad ante robo o reutilización de contraseñas.`,
+          `Incorrecta: FIDO2 usa criptografía asimétrica y nunca transmite secretos reutilizables.`
+        ]
+      },
+      {
+        id: `M4-08`, mod: `M4`, topic: `Programas de Concienciación y Métricas`,
+        q: `Al diseñar un programa corporativo de concienciación con simulaciones autorizadas (p. ej. con GoPhish), ¿qué enfoque pedagógico y métrica reflejan mejor la mejora real de la cultura de seguridad?`,
+        opts: [
+          `Combinar formación continua sin humillación pública, medir tasa de clics frente a tasa de notificación temprana al SOC y reducir el tiempo medio de reporte.`,
+          `Despedir automáticamente en el primer clic sin ofrecer formación previa ni canal de reporte.`,
+          `Medir únicamente cuántas horas estuvo encendido el servidor de correo durante el año.`,
+          `Realizar simulaciones sin conocimiento de dirección ni equipo de respuesta, provocando saturación real de emergencias.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La métrica clave no es solo evitar clics sino aumentar el porcentaje de empleados que detectan y reportan el señuelo rápidamente (creando sensores humanos).`,
+          `Incorrecta: Las medidas punitivas generan miedo y hacen que quien cae en un engaño real lo oculte en lugar de avisar a tiempo.`,
+          `Incorrecta: No mide comportamiento ni concienciación humana.`,
+          `Incorrecta: Las campañas simuladas deben estar autorizadas y coordinadas con dirección y SOC.`
+        ]
+      },
+      {
+        id: `M4-09`, mod: `M4`, topic: `Ingeniería Social Asistida por IA`,
+        q: `¿Cómo incrementa la inteligencia artificial generativa el riesgo en campañas modernas de ingeniería social?`,
+        opts: [
+          `Permite redactar correos multilingües sin faltas ortográficas, personalizar spear phishing a partir de OSINT y clonar voz o vídeo en tiempo real para vishing.`,
+          `Hace que todos los correos de phishing contengan errores gramaticales obvios para que el usuario los detecte.`,
+          `Sustituye por completo la necesidad de tener conexión a Internet o red telefónica.`,
+          `Impide que los filtros SPF y DKIM funcionen en servidores Linux.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La clásica regla de "busca faltas de ortografía" pierde eficacia ante LLMs y deepfakes de voz, haciendo imprescindible verificar procedimientos e identidad por canal seguro.`,
+          `Incorrecta: Precisamente elimina los fallos gramaticales habituales en traducciones automáticas antiguas.`,
+          `Incorrecta: Los canales de entrega siguen siendo correo, mensajería, voz o web.`,
+          `Incorrecta: La IA no altera el funcionamiento criptográfico de SPF/DKIM.`
+        ]
+      },
+      {
+        id: `M4-10`, mod: `M4`, topic: `Protocolo de Respuesta ante Clic en Phishing`,
+        q: `Un trabajador sospecha que acaba de introducir sus credenciales corporativas en un formulario de phishing tras pulsar un enlace. ¿Qué secuencia de actuación inmediata es la adecuada?`,
+        opts: [
+          `Notificar de inmediato a TI/SOC conservando el correo sospechoso, cambiar la contraseña comprometida desde un equipo limpio, revocar sesiones activas y revisar reglas de reenvío.`,
+          `Apagar el monitor y no decir nada hasta la próxima auditoría anual para evitar problemas.`,
+          `Reenviar el enlace sospechoso a todos sus compañeros por WhatsApp para preguntar si les parece real.`,
+          `Desinstalar el navegador web sin revocar los tokens de sesión iniciados.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La rapidez al revocar sesiones/tokens y cambiar credenciales limita la ventana de intrusión, y conservar el correo permite bloquear el dominio y buscar otros afectados.`,
+          `Incorrecta: El silencio da tiempo al atacante para exfiltrar o desplegar persistencia.`,
+          `Incorrecta: Propagar el enlace malicioso aumenta el número de víctimas potenciales.`,
+          `Incorrecta: Desinstalar el navegador no invalida sesiones activas ni tokens robados en la nube.`
+        ]
+      },
+
+      // --- M5: MARCO LEGAL Y ÉTICA ---
+      {
+        id: `M5-01`, mod: `M5`, topic: `RGPD y Notificación de Brechas`,
+        q: `Conforme al artículo 33 del RGPD (Reglamento General de Protección de Datos), cuando una organización sufre una brecha de seguridad que entraña riesgo para los derechos y libertades de las personas físicas, ¿qué plazo máximo tiene para notificarlo a la autoridad de control (AEPD en España)?`,
+        opts: [
+          `Sin dilación indebida y, de ser posible, a más tardar en 72 horas desde que haya tenido constancia de ella.`,
+          `Exactamente 30 días naturales después de finalizar la auditoría anual ISO 27001.`,
+          `Únicamente cuando el atacante publique los datos en Internet y un medio de comunicación lo pregunte.`,
+          `En un plazo máximo de 15 minutos, bajo pena de cierre inmediato de la empresa.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: El art. 33 RGPD establece el plazo de 72 horas desde la constancia (pudiendo ampliarse de forma escalonada si se justifican los motivos del retraso), y el art. 34 exige comunicarlo a los afectados si el riesgo es alto.`,
+          `Incorrecta: 30 días excede ampliamente el plazo legal obligatorio.`,
+          `Incorrecta: Esperar a la publicación agrava la responsabilidad sancionadora y el daño a los interesados.`,
+          `Incorrecta: No existe un plazo legal de 15 minutos en el RGPD.`
+        ]
+      },
+      {
+        id: `M5-02`, mod: `M5`, topic: `Código Penal y Hacking Ético`,
+        q: `¿Qué requisito indispensable marca la frontera legal entre una auditoría de hacking ético y el delito de acceso ilícito a sistemas informáticos en el Código Penal español?`,
+        opts: [
+          `Contar con autorización previa expresa y documentada del propietario/responsable, ajustándose estrictamente al alcance, horarios, métodos y límites contractuales acordados.`,
+          `Realizar la intrusión desde una distribución Linux forense como Tsurugi o Kali en horario nocturno.`,
+          `No utilizar herramientas automatizadas como Nmap o SQLMap, usando solo un navegador.`,
+          `Enviar un correo avisando después de haber descargado la base de datos de clientes sin permiso previo.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Sin autorización expresa y dentro de alcance, vulnerar medidas de seguridad para acceder a sistemas ajenos constituye ilícito penal independientemente de que exista buena fe o se busque ayudar.`,
+          `Incorrecta: La herramienta o sistema operativo utilizado no otorga inmunidad jurídica.`,
+          `Incorrecta: Explotar manualmente un fallo web sin permiso sigue siendo acceso o daño ilícito.`,
+          `Incorrecta: Avisar a posteriori tras extraer datos sin autorización no legaliza el acceso ni exime de responsabilidad.`
+        ]
+      },
+      {
+        id: `M5-03`, mod: `M5`, topic: `Divulgación Responsable`,
+        q: `Si un investigador descubre de forma fortuita (o dentro de un programa Bug Bounty autorizado) una vulnerabilidad grave en un servicio, ¿en qué consiste la divulgación responsable (Coordinated Vulnerability Disclosure)?`,
+        opts: [
+          `Comunicar el fallo de forma privada y confidencial al responsable o CSIRT con detalles técnicos suficientes para reproducirlo y corregirlo, respetando un plazo razonable antes de cualquier publicación.`,
+          `Publicar inmediatamente el exploit funcional completo en un foro público antes de avisar al fabricante.`,
+          `Exigir un pago económico bajo amenaza de filtrar los datos de los usuarios si no se abona en 24 horas.`,
+          `Probar hasta dónde se puede escalar privilegios dentro de la base de datos de nóminas para demostrar impacto máximo.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La divulgación coordinada minimiza el daño potencial (principio de mínimo impacto), protege la confidencialidad de datos y da margen para aplicar parches.`,
+          `Incorrecta: Es divulgación irresponsable (full disclosure sin aviso) que expone a las víctimas a explotación inmediata.`,
+          `Incorrecta: Eso constituye un delito de extorsión/amenazas.`,
+          `Incorrecta: Exceder la prueba mínima necesaria para demostrar la vulnerabilidad y acceder a datos reales vulnera ética y legalidad.`
+        ]
+      },
+      {
+        id: `M5-04`, mod: `M5`, topic: `Esquema Nacional de Seguridad (ENS)`,
+        q: `En el ámbito español, ¿a qué entidades resulta de aplicación obligatoria el Esquema Nacional de Seguridad (ENS) y cómo categoriza los sistemas?`,
+        opts: [
+          `Al sector público español y a los proveedores privados que prestan servicios o soluciones tecnológicas a las Administraciones Públicas, categorizando los sistemas en nivel Básico, Medio o Alto.`,
+          `Exclusivamente a empresas estadounidenses que cotizan en bolsa.`,
+          `Solo a redes domésticas Wi-Fi de usuarios particulares.`,
+          `Únicamente a videojuegos y plataformas de streaming sin datos administrativos.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: El ENS (RD 311/2022) protege la información y servicios del sector público y su cadena de suministro privada mediante dimensiones de seguridad y categorías Básica, Media o Alta.`,
+          `Incorrecta: Es una norma española de derecho público/administrativo.`,
+          `Incorrecta: No regula redes domésticas particulares.`,
+          `Incorrecta: Su alcance es la administración electrónica y sus proveedores.`
+        ]
+      },
+      {
+        id: `M5-05`, mod: `M5`, topic: `Directiva NIS2`,
+        q: `¿Qué refuerza principalmente la Directiva europea NIS2 respecto a la ciberseguridad corporativa y las entidades esenciales e importantes?`,
+        opts: [
+          `Amplía los sectores obligados, exige gestión integral de riesgos (incluida cadena de suministro), notificación temprana de incidentes significativos y responsabilidad directa de los órganos de dirección.`,
+          `Elimina la obligación de tener copias de seguridad y planes de continuidad en infraestructuras críticas.`,
+          `Sustituye todos los cortafuegos por antivirus gratuitos sin soporte.`,
+          `Prohíbe el uso de cifrado en las comunicaciones empresariales dentro de la Unión Europea.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: NIS2 eleva el listón de resiliencia operativa, exige alerta temprana (24 h) y notificación detallada (72 h) de incidentes significativos y responsabiliza a la alta dirección.`,
+          `Incorrecta: Todo lo contrario; exige explícitamente continuidad de negocio y gestión de respaldos.`,
+          `Incorrecta: Exige medidas técnicas y organizativas proporcionales al estado de la técnica.`,
+          `Incorrecta: Promueve activamente el uso de criptografía y cifrado.`
+        ]
+      },
+      {
+        id: `M5-06`, mod: `M5`, topic: `ISO/IEC 27001 y MAGERIT`,
+        q: `¿Qué relación existe entre la norma ISO/IEC 27001 y una metodología de análisis de riesgos como MAGERIT?`,
+        opts: [
+          `ISO/IEC 27001 establece los requisitos de un Sistema de Gestión de Seguridad de la Información (SGSI) certificable y MAGERIT proporciona un método estructurado para identificar activos, amenazas, impactos y evaluar riesgos.`,
+          `MAGERIT es un malware de persistencia en Linux e ISO 27001 es un escáner de puertos UDP.`,
+          `ISO/IEC 27001 prohíbe realizar análisis de riesgos en organizaciones de menos de 500 empleados.`,
+          `Son el mismo código penal aplicado al comercio electrónico.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Un SGSI bajo ISO 27001 exige evaluar y tratar riesgos; en el contexto español y del ENS, MAGERIT es la metodología de referencia para ejecutar ese análisis de forma formal.`,
+          `Incorrecta: Ambos son estándares/metodologías de gobierno y gestión de riesgos.`,
+          `Incorrecta: ISO 27001 es aplicable a organizaciones de cualquier tamaño y exige obligatoriamente evaluación de riesgos.`,
+          `Incorrecta: Ninguno es un texto penal; son normas técnicas y metodológicas.`
+        ]
+      },
+      {
+        id: `M5-07`, mod: `M5`, topic: `Privacidad y Diseño Seguro`,
+        q: `¿Qué implican los principios de "Privacidad desde el diseño" (Privacy by Design) y "Minimización de datos" del RGPD al almacenar registros de laboratorio o logs de seguridad?`,
+        opts: [
+          `Recoger únicamente los datos estrictamente necesarios para la finalidad legítima, seudonimizar cuando sea posible y aplicar controles técnicos (cifrado, retención limitada) desde la arquitectura inicial.`,
+          `Guardar contraseñas en texto claro indefinidamente en un repositorio público para facilitar futuras auditorías.`,
+          `Subir capturas PCAP con credenciales y datos reales de clientes a herramientas externas sin permiso.`,
+          `Desactivar cualquier registro de auditoría en los servidores para no almacenar direcciones IP.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: La seguridad y la privacidad deben integrarse desde el diseño técnico, limitando exposición, plazo de retención y evitando datos reales en entornos de prueba.`,
+          `Incorrecta: Vulnera tanto el RGPD como los estándares más básicos de seguridad.`,
+          `Incorrecta: Exponer datos sensibles o evidencias reales en servicios de terceros supone una brecha de confidencialidad.`,
+          `Incorrecta: La trazabilidad de seguridad es necesaria y legítima siempre que esté acotada, protegida y justificada.`
+        ]
+      },
+      {
+        id: `M5-08`, mod: `M5`, topic: `Acuerdos de Auditoría (NDA y RoE)`,
+        q: `Antes de comenzar un ejercicio de Red Team o auditoría de penetración, ¿qué debe quedar fijado por escrito en las Reglas de Enfrentamiento (Rules of Engagement) y acuerdo de confidencialidad (NDA)?`,
+        opts: [
+          `Rangos IP/dominios autorizados y excluidos, técnicas permitidas o prohibidas (p. ej. no DoS), ventana horaria, contactos de emergencia y custodia confidencial de evidencias.`,
+          `Únicamente el precio del servicio sin detallar sistemas ni límites técnicos.`,
+          `La autorización implícita para atacar también a empresas proveedoras o vecinas de IP sin avisarles.`,
+          `La obligación de publicar las vulnerabilidades críticas halladas en un blog público el mismo día.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Las RoE y la autorización escrita protegen jurídicamente al auditor, previenen caídas accidentales en producción y aseguran confidencialidad mediante NDA.`,
+          `Incorrecta: Un contrato sin alcance técnico deja desprotegidas a ambas partes.`,
+          `Incorrecta: Terceros y proveedores no incluidos en la autorización quedan fuera del alcance legal.`,
+          `Incorrecta: Contradice directamente el deber de confidencialidad.`
+        ]
+      },
+      {
+        id: `M5-09`, mod: `M5`, topic: `LOPDGDD y Derechos Digitales`,
+        q: `En España, ¿qué papel desempeña la Ley Orgánica 3/2018 (LOPDGDD) respecto al RGPD europeo?`,
+        opts: [
+          `Adapta el ordenamiento jurídico español al RGPD concretando aspectos nacionales (delegado de protección de datos, régimen sancionador, menores) y reconoce la garantía de los derechos digitales.`,
+          `Deroga el RGPD en territorio español permitiendo vender bases de datos sin base legitimadora.`,
+          `Regula exclusivamente la velocidad mínima de descarga de fibra óptica en aulas de formación.`,
+          `Solo aplica a organismos militares extranjeros.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: RGPD (Reglamento UE 2016/679) es directamente aplicable y la LOPDGDD (LO 3/2018) lo complementa y adapta al marco español, incluyendo derechos digitales en el ámbito laboral y educativo.`,
+          `Incorrecta: Ninguna ley nacional puede derogar un Reglamento de la UE.`,
+          `Incorrecta: No regula velocidades de telecomunicaciones.`,
+          `Incorrecta: Aplica a tratamientos de datos en España en ámbito público y privado.`
+        ]
+      },
+      {
+        id: `M5-10`, mod: `M5`, topic: `Ética Profesional y Evidencias`,
+        q: `Durante una auditoría autorizada en caja gris, el auditor encuentra accidentalmente un archivo con datos bancarios reales de clientes en un directorio expuesto. ¿Cuál es la actuación ética y profesional correcta?`,
+        opts: [
+          `Detener la profundización sobre esos datos, no descargar ni copiar información personal innecesaria, documentar de forma mínima la ruta/evidencia del fallo y notificarlo con prioridad al contacto autorizado.`,
+          `Descargar todo el archivo en su portátil personal como "prueba" y guardarlo sin cifrar.`,
+          `Enviar un extracto de los datos bancarios por Telegram a otros compañeros del curso para pedir opinión.`,
+          `Modificar los registros para comprobar si la aplicación acepta saldos negativos.`
+        ],
+        ans: 0,
+        why: [
+          `Correcta: Cumple los principios de proporcionalidad, mínimo daño, confidencialidad y respeto a la integridad de los sistemas y datos personales.`,
+          `Incorrecta: Exfiltrar datos personales reales innecesariamente crea una brecha real y riesgo legal grave.`,
+          `Incorrecta: Compartir datos sensibles por canales no seguros con terceros viola el NDA y el RGPD.`,
+          `Incorrecta: Alterar datos productivos vulnera integridad y excede el alcance de demostración segura.`
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL Y PERSISTENCIA (notebookAppApi)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      stats: {
+        answeredIds: {},       // { [qId]: { correct: boolean, mod: 'M1' } }
+        totalAttempts: 0,
+        totalCorrect: 0,
+        history: []            // [{ date, mode, score, total, pct, passed, timeSec }]
+      },
+      flashcards: {
+        mastered: {},          // { [qId]: true }
+        review: {}             // { [qId]: true }
+      }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentView = `dashboard`;
+    let sessionSeconds = 0;
+    let sessionClockTimer = null;
+
+    // Estado de modos activos
+    let practiceState = {
+      list: [],
+      idx: 0,
+      selectedOpt: null,
+      answeredCurrent: false
+    };
+
+    let simState = {
+      active: false,
+      questions: [],
+      idx: 0,
+      answers: {},
+      flagged: {},
+      secondsLeft: 0,
+      hasTimer: true,
+      elapsedSec: 0,
+      timerId: null
+    };
+
+    let officialState = {
+      active: false,
+      questions: [],
+      idx: 0,
+      answers: {},
+      flagged: {},
+      secondsLeft: 45 * 60,
+      elapsedSec: 0,
+      timerId: null
+    };
+
+    let fcState = {
+      list: [],
+      idx: 0,
+      revealed: false
+    };
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Silencioso en entorno sin shim activo
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, `0`) + `:` + String(r).padStart(2, `0`);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 4. NAVEGACIÓN Y RELOJ DE SESIÓN
+    // =========================================================================
+    function switchView(viewName) {
+      currentView = viewName;
+      const sections = document.querySelectorAll(`.view-section`);
+      sections.forEach(function (sec) {
+        sec.classList.add(`hidden`);
+      });
+      const target = document.getElementById(`view-` + viewName);
+      if (target) target.classList.remove(`hidden`);
+
+      const navBtns = document.querySelectorAll(`.nav-btn`);
+      navBtns.forEach(function (btn) {
+        if (btn.dataset.view === viewName) {
+          btn.classList.add(`is-active`);
+        } else {
+          btn.classList.remove(`is-active`);
+        }
+      });
+
+      if (viewName === `dashboard`) renderDashboard();
+      if (viewName === `practice` && practiceState.list.length === 0) initPracticeMode();
+      if (viewName === `flashcards` && fcState.list.length === 0) initFlashcards();
+    }
+
+    function startSessionClock() {
+      if (sessionClockTimer) clearInterval(sessionClockTimer);
+      sessionClockTimer = setInterval(function () {
+        sessionSeconds += 1;
+        const badge = document.getElementById(`header-clock-badge`);
+        if (badge) badge.textContent = `Sesión: ` + formatTime(sessionSeconds);
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 5. PANEL DE ESTADÍSTICAS (DASHBOARD)
+    // =========================================================================
+    function renderDashboard() {
+      const kpiGrid = document.getElementById(`kpi-grid`);
+      const modList = document.getElementById(`module-progress-list`);
+      const recentBox = document.getElementById(`recent-attempts-box`);
+      if (!kpiGrid || !modList || !recentBox) return;
+
+      const answeredEntries = Object.values(appState.stats.answeredIds || {});
+      const uniqueAnswered = answeredEntries.length;
+      const uniqueCorrect = answeredEntries.filter(function (x) { return x.correct; }).length;
+      const accuracy = appState.stats.totalAttempts > 0
+        ? Math.round((appState.stats.totalCorrect / appState.stats.totalAttempts) * 100)
+        : 0;
+      const officialRuns = (appState.stats.history || []).filter(function (h) { return h.mode === `Oficial`; });
+      const bestOfficial = officialRuns.length > 0
+        ? Math.max.apply(null, officialRuns.map(function (h) { return h.pct; }))
+        : null;
+      const masteredCount = Object.keys(appState.flashcards.mastered || {}).length;
+
+      kpiGrid.innerHTML = `
+        <div class="metric-card">
+          <div class="data-label">Cobertura del banco</div>
+          <div class="metric-value">${uniqueAnswered} / ${QUESTION_BANK.length}</div>
+          <div class="metric-delta">${uniqueCorrect} preguntas dominadas sin fallo</div>
+        </div>
+        <div class="metric-card">
+          <div class="data-label">Precisión global</div>
+          <div class="metric-value">${accuracy} %</div>
+          <div class="metric-delta ${accuracy >= 70 ? `is-good` : `is-warn`}">${appState.stats.totalCorrect} aciertos de ${appState.stats.totalAttempts} respuestas</div>
+        </div>
+        <div class="metric-card">
+          <div class="data-label">Mejor examen oficial</div>
+          <div class="metric-value">${bestOfficial !== null ? bestOfficial + ` %` : `—`}</div>
+          <div class="metric-delta ${bestOfficial !== null && bestOfficial >= 70 ? `is-good` : ``}">${bestOfficial === null ? `Sin intentos aún (mín. 70 % APTO)` : (bestOfficial >= 70 ? `Calificación: APTO` : `Calificación: NO APTO (< 70 %)`)}</div>
+        </div>
+        <div class="metric-card">
+          <div class="data-label">Flashcards dominadas</div>
+          <div class="metric-value">${masteredCount} / ${QUESTION_BANK.length}</div>
+          <div class="metric-delta">${QUESTION_BANK.length - masteredCount} pendientes de repaso</div>
+        </div>
+      `;
+
+      let modHtml = ``;
+      Object.keys(MODULES).forEach(function (mKey) {
+        const m = MODULES[mKey];
+        const mQuestions = QUESTION_BANK.filter(function (q) { return q.mod === mKey; });
+        const mAns = mQuestions.filter(function (q) { return Boolean(appState.stats.answeredIds[q.id]); });
+        const mOk = mQuestions.filter(function (q) {
+          const rec = appState.stats.answeredIds[q.id];
+          return rec && rec.correct;
+        });
+        const pct = mQuestions.length > 0 ? Math.round((mOk.length / mQuestions.length) * 100) : 0;
+        const barClass = pct >= 70 ? `is-sage` : (pct >= 40 ? `is-amber` : ``);
+
+        modHtml += `
+          <div class="well" style="display: grid; gap: var(--space-xs);">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); flex-wrap: wrap;">
+              <div>
+                <span class="chip chip-cyan">${m.code} · ${m.hours} h</span>
+                <strong style="margin-left: var(--space-xs);">${escapeHtml(m.name)}</strong>
+              </div>
+              <span class="data-label">${mOk.length}/${mQuestions.length} dominadas (${pct} %) · ${mAns.length} vistas</span>
+            </div>
+            <div class="bar-track" aria-label="Progreso ${m.code}: ${pct}%">
+              <div class="bar-fill ${barClass}" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      });
+      modList.innerHTML = modHtml;
+
+      const hist = (appState.stats.history || []).slice(0, 5);
+      if (hist.length === 0) {
+        recentBox.innerHTML = `<p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">Todavía no has completado simulacros ni exámenes oficiales. Inicia una evaluación para registrar tu historial.</p>`;
+      } else {
+        let rows = hist.map(function (h) {
+          const chipCls = h.pct >= 70 ? `chip-sage` : `chip-error`;
+          const label = h.mode === `Oficial` ? (h.pct >= 70 ? `APTO` : `NO APTO`) : (h.pct + `%`);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(h.mode)}</strong><br><span class="data-label">${escapeHtml(h.date)}</span></td>
+              <td class="num">${h.score}/${h.total}<br><span class="data-label">${formatTime(h.timeSec)}</span></td>
+              <td class="num"><span class="chip ${chipCls}">${label}</span></td>
+            </tr>
+          `;
+        }).join(``);
+        recentBox.innerHTML = `
+          <table class="data-table">
+            <thead><tr><th>Prueba</th><th class="num">Nota</th><th class="num">Estado</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. MODO PRÁCTICA POR MÓDULO (Retroalimentación instantánea por opción)
+    // =========================================================================
+    function initPracticeMode() {
+      const modSel = document.getElementById(`practice-module-select`);
+      const filterSel = document.getElementById(`practice-filter-select`);
+      const modVal = modSel ? modSel.value : `ALL`;
+      const filterVal = filterSel ? filterSel.value : `all`;
+
+      let pool = QUESTION_BANK.filter(function (q) {
+        return modVal === `ALL` || q.mod === modVal;
+      });
+
+      if (filterVal === `missed`) {
+        pool = pool.filter(function (q) {
+          const rec = appState.stats.answeredIds[q.id];
+          return rec && !rec.correct;
+        });
+      } else if (filterVal === `unseen`) {
+        pool = pool.filter(function (q) {
+          return !appState.stats.answeredIds[q.id];
+        });
+      }
+
+      practiceState.list = pool;
+      practiceState.idx = 0;
+      practiceState.selectedOpt = null;
+      practiceState.answeredCurrent = false;
+      renderPracticeQuestion();
+    }
+
+    function shufflePracticeOrder() {
+      if (practiceState.list.length > 1) {
+        practiceState.list = shuffleArray(practiceState.list);
+        practiceState.idx = 0;
+        practiceState.selectedOpt = null;
+        practiceState.answeredCurrent = false;
+        renderPracticeQuestion();
+      }
+    }
+
+    function renderPracticeQuestion() {
+      const arena = document.getElementById(`practice-arena`);
+      if (!arena) return;
+
+      if (practiceState.list.length === 0) {
+        arena.innerHTML = `
+          <div style="display: grid; gap: var(--space-md); max-width: 56ch;">
+            <div class="data-label">Filtro sin coincidencias</div>
+            <h3 class="subhead" style="margin: 0;">No hay preguntas en esta selección</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">No tienes preguntas pendientes o falladas en el módulo elegido. Cambia el filtro a "Todas las preguntas" para seguir practicando.</p>
+            <div><button class="btn btn-primary" type="button" onclick="resetPracticeFilter()">Ver todas las preguntas</button></div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = practiceState.list[practiceState.idx];
+      const modInfo = MODULES[q.mod];
+      const letters = [`A`, `B`, `C`, `D`];
+      const total = practiceState.list.length;
+      const pct = Math.round(((practiceState.idx + 1) / total) * 100);
+
+      let optionsHtml = q.opts.map(function (optText, i) {
+        let cls = `option-btn`;
+        let badge = ``;
+        if (practiceState.answeredCurrent) {
+          if (i === q.ans) {
+            cls += ` is-correct`;
+            badge = `<span class="chip chip-sage">Correcta</span>`;
+          } else if (i === practiceState.selectedOpt) {
+            cls += ` is-wrong`;
+            badge = `<span class="chip chip-error">Tu elección</span>`;
+          }
+        }
+        return `
+          <button type="button" class="${cls}" ${practiceState.answeredCurrent ? `disabled` : ``} onclick="selectPracticeOption(${i})">
+            <span class="opt-key">${letters[i]}</span>
+            <span>${escapeHtml(optText)}</span>
+            <span>${badge}</span>
+          </button>
+        `;
+      }).join(``);
+
+      let feedbackHtml = ``;
+      if (practiceState.answeredCurrent) {
+        const isRight = practiceState.selectedOpt === q.ans;
+        const rationaleItems = q.why.map(function (wText, i) {
+          const isAns = i === q.ans;
+          return `
+            <div class="rationale-item ${isAns ? `is-right` : `is-dist`}">
+              <strong>Opción ${letters[i]}:</strong> ${escapeHtml(wText)}
+            </div>
+          `;
+        }).join(``);
+
+        feedbackHtml = `
+          <div class="feedback-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="chip ${isRight ? `chip-sage` : `chip-error`}">
+                ${isRight ? `Respuesta correcta` : `Respuesta incorrecta — La correcta es ${letters[q.ans]}`}
+              </span>
+              <span class="data-label">${escapeHtml(q.id)} · ${escapeHtml(q.topic)}</span>
+            </div>
+            <div class="option-rationales">
+              <div class="data-label">Justificación técnica detallada de cada opción</div>
+              ${rationaleItems}
+            </div>
+          </div>
+        `;
+      }
+
+      arena.innerHTML = `
+        <div class="exam-header">
+          <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="chip chip-cyan">${modInfo.code} · ${escapeHtml(modInfo.name)}</span>
+            <span class="data-label">${escapeHtml(q.topic)}</span>
+          </div>
+          <span class="data-label">Pregunta ${practiceState.idx + 1} de ${total} (${pct} %)</span>
+        </div>
+        <div class="bar-track" style="margin-top: var(--space-sm);"><div class="bar-fill" style="width: ${pct}%;"></div></div>
+        <h3 class="question-text">${escapeHtml(q.q)}</h3>
+        <div class="options-list">${optionsHtml}</div>
+        ${feedbackHtml}
+        <div style="display: flex; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); flex-wrap: wrap;">
+          <button class="btn btn-secondary" type="button" ${practiceState.idx === 0 ? `disabled` : ``} onclick="movePractice(-1)">Anterior</button>
+          <button class="btn btn-primary" type="button" ${practiceState.idx >= total - 1 ? `disabled` : ``} onclick="movePractice(1)">Siguiente pregunta</button>
+        </div>
+      `;
+    }
+
+    function resetPracticeFilter() {
+      const f = document.getElementById(`practice-filter-select`);
+      if (f) f.value = `all`;
+      initPracticeMode();
+    }
+
+    function selectPracticeOption(optIdx) {
+      if (practiceState.answeredCurrent) return;
+      const q = practiceState.list[practiceState.idx];
+      practiceState.selectedOpt = optIdx;
+      practiceState.answeredCurrent = true;
+
+      const isRight = optIdx === q.ans;
+      appState.stats.totalAttempts += 1;
+      if (isRight) appState.stats.totalCorrect += 1;
+      appState.stats.answeredIds[q.id] = { correct: isRight, mod: q.mod };
+      persistState();
+      renderPracticeQuestion();
+    }
+
+    function movePractice(delta) {
+      const next = practiceState.idx + delta;
+      if (next < 0 || next >= practiceState.list.length) return;
+      practiceState.idx = next;
+      practiceState.selectedOpt = null;
+      practiceState.answeredCurrent = false;
+      renderPracticeQuestion();
+    }
+
+    // =========================================================================
+    // 7. MOTOR COMÚN PARA SIMULACRO ALEATORIO Y EXAMEN FINAL OFICIAL
+    // =========================================================================
+    function buildProportionalExam(count) {
+      if (count === 30) {
+        let picked = [];
+        Object.keys(MODULES).forEach(function (mKey) {
+          const pool = shuffleArray(QUESTION_BANK.filter(function (q) { return q.mod === mKey; }));
+          picked = picked.concat(pool.slice(0, MODULES[mKey].weight));
+        });
+        return shuffleArray(picked);
+      }
+      return shuffleArray(QUESTION_BANK).slice(0, count);
+    }
+
+    function startSimExam() {
+      const countEl = document.getElementById(`sim-count`);
+      const timeEl = document.getElementById(`sim-time`);
+      const modEl = document.getElementById(`sim-module`);
+
+      const reqCount = countEl ? parseInt(countEl.value, 10) : 20;
+      const mins = timeEl ? parseInt(timeEl.value, 10) : 20;
+      const modFilter = modEl ? modEl.value : `ALL`;
+
+      let pool = modFilter === `ALL`
+        ? buildProportionalExam(reqCount)
+        : shuffleArray(QUESTION_BANK.filter(function (q) { return q.mod === modFilter; })).slice(0, reqCount);
+
+      if (simState.timerId) clearInterval(simState.timerId);
+      simState = {
+        active: true,
+        questions: pool,
+        idx: 0,
+        answers: {},
+        flagged: {},
+        secondsLeft: mins * 60,
+        hasTimer: mins > 0,
+        elapsedSec: 0,
+        timerId: null
+      };
+
+      const cfg = document.getElementById(`sim-config`);
+      const arena = document.getElementById(`sim-arena`);
+      const res = document.getElementById(`sim-results`);
+      if (cfg) cfg.classList.add(`hidden`);
+      if (res) res.classList.add(`hidden`);
+      if (arena) arena.classList.remove(`hidden`);
+
+      simState.timerId = setInterval(function () {
+        simState.elapsedSec += 1;
+        if (simState.hasTimer) {
+          simState.secondsLeft -= 1;
+          updateExamTimerUI(`sim`);
+          if (simState.secondsLeft <= 0) {
+            finishExam(`sim`);
+          }
+        } else {
+          updateExamTimerUI(`sim`);
+        }
+      }, 1000);
+
+      renderExamArena(`sim`);
+    }
+
+    function startOfficialExam() {
+      if (officialState.timerId) clearInterval(officialState.timerId);
+      officialState = {
+        active: true,
+        questions: buildProportionalExam(30),
+        idx: 0,
+        answers: {},
+        flagged: {},
+        secondsLeft: 45 * 60,
+        elapsedSec: 0,
+        timerId: null
+      };
+
+      const intro = document.getElementById(`official-intro`);
+      const arena = document.getElementById(`official-arena`);
+      const res = document.getElementById(`official-results`);
+      if (intro) intro.classList.add(`hidden`);
+      if (res) res.classList.add(`hidden`);
+      if (arena) arena.classList.remove(`hidden`);
+
+      officialState.timerId = setInterval(function () {
+        officialState.elapsedSec += 1;
+        officialState.secondsLeft -= 1;
+        updateExamTimerUI(`official`);
+        if (officialState.secondsLeft <= 0) {
+          finishExam(`official`);
+        }
+      }, 1000);
+
+      renderExamArena(`official`);
+    }
+
+    function updateExamTimerUI(kind) {
+      const st = kind === `sim` ? simState : officialState;
+      const el = document.getElementById(kind + `-timer-pill`);
+      if (!el) return;
+      if (kind === `sim` && !st.hasTimer) {
+        el.textContent = `Tiempo: ` + formatTime(st.elapsedSec);
+        el.classList.remove(`is-low`);
+      } else {
+        el.textContent = `Restante: ` + formatTime(st.secondsLeft);
+        if (st.secondsLeft <= 120) el.classList.add(`is-low`);
+        else el.classList.remove(`is-low`);
+      }
+    }
+
+    function renderExamArena(kind) {
+      const st = kind === `sim` ? simState : officialState;
+      const arena = document.getElementById(kind + `-arena`);
+      if (!arena || !st.active) return;
+
+      const q = st.questions[st.idx];
+      const modInfo = MODULES[q.mod];
+      const letters = [`A`, `B`, `C`, `D`];
+      const answeredCount = Object.keys(st.answers).length;
+      const total = st.questions.length;
+      const isFlagged = Boolean(st.flagged[q.id]);
+
+      const optionsHtml = q.opts.map(function (optText, i) {
+        const isSel = st.answers[q.id] === i;
+        return `
+          <button type="button" class="option-btn ${isSel ? `is-selected` : ``}" onclick="selectExamAnswer('${kind}', ${i})">
+            <span class="opt-key">${letters[i]}</span>
+            <span>${escapeHtml(optText)}</span>
+            <span>${isSel ? `<span class="chip chip-cyan">Marcada</span>` : ``}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const dotsHtml = st.questions.map(function (item, idx) {
+        let cls = `q-dot`;
+        if (idx === st.idx) cls += ` is-current`;
+        if (st.answers[item.id] !== undefined) cls += ` is-answered`;
+        if (st.flagged[item.id]) cls += ` is-flagged`;
+        return `<button type="button" class="${cls}" onclick="jumpExamQuestion('${kind}', ${idx})">${idx + 1}</button>`;
+      }).join(``);
+
+      const timerText = (kind === `sim` && !st.hasTimer)
+        ? `Tiempo: ` + formatTime(st.elapsedSec)
+        : `Restante: ` + formatTime(st.secondsLeft);
+
+      arena.innerHTML = `
+        <div class="exam-header">
+          <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="chip chip-cyan">${modInfo.code} · ${escapeHtml(modInfo.name)}</span>
+            <span class="data-label">Pregunta ${st.idx + 1}/${total} · Respondidas: ${answeredCount}/${total}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span id="${kind}-timer-pill" class="timer-pill ${((kind === `official` || st.hasTimer) && st.secondsLeft <= 120) ? `is-low` : ``}">${timerText}</span>
+            <button type="button" class="btn btn-secondary" onclick="toggleExamFlag('${kind}')">${isFlagged ? `Quitar marca` : `Marcar revisión`}</button>
+          </div>
+        </div>
+
+        <h3 class="question-text">${escapeHtml(q.q)}</h3>
+        <div class="options-list">${optionsHtml}</div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); flex-wrap: wrap;">
+          <div style="display: flex; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" ${st.idx === 0 ? `disabled` : ``} onclick="moveExamQuestion('${kind}', -1)">Anterior</button>
+            <button type="button" class="btn btn-secondary" ${st.idx >= total - 1 ? `disabled` : ``} onclick="moveExamQuestion('${kind}', 1)">Siguiente</button>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="confirmFinishExam('${kind}', this)">Finalizar y corregir (${answeredCount}/${total})</button>
+        </div>
+
+        <div class="well" style="margin-top: var(--space-lg);">
+          <div class="data-label">Mapa de preguntas (subrayado ámbar = marcada para revisar)</div>
+          <div class="q-map">${dotsHtml}</div>
+        </div>
+      `;
+    }
+
+    function selectExamAnswer(kind, optIdx) {
+      const st = kind === `sim` ? simState : officialState;
+      const q = st.questions[st.idx];
+      st.answers[q.id] = optIdx;
+      renderExamArena(kind);
+    }
+
+    function toggleExamFlag(kind) {
+      const st = kind === `sim` ? simState : officialState;
+      const q = st.questions[st.idx];
+      st.flagged[q.id] = !st.flagged[q.id];
+      renderExamArena(kind);
+    }
+
+    function jumpExamQuestion(kind, targetIdx) {
+      const st = kind === `sim` ? simState : officialState;
+      st.idx = targetIdx;
+      renderExamArena(kind);
+    }
+
+    function moveExamQuestion(kind, delta) {
+      const st = kind === `sim` ? simState : officialState;
+      const next = st.idx + delta;
+      if (next >= 0 && next < st.questions.length) {
+        st.idx = next;
+        renderExamArena(kind);
+      }
+    }
+
+    function confirmFinishExam(kind, btn) {
+      const st = kind === `sim` ? simState : officialState;
+      const unanswered = st.questions.length - Object.keys(st.answers).length;
+      if (unanswered > 0 && btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Faltan ` + unanswered + ` sin responder · Pulsa otra vez para entregar`;
+        return;
+      }
+      finishExam(kind);
+    }
+
+    function finishExam(kind) {
+      const st = kind === `sim` ? simState : officialState;
+      if (!st.active) return;
+      st.active = false;
+      if (st.timerId) {
+        clearInterval(st.timerId);
+        st.timerId = null;
+      }
+
+      let score = 0;
+      const modBreakdown = {};
+      Object.keys(MODULES).forEach(function (k) {
+        modBreakdown[k] = { ok: 0, total: 0 };
+      });
+
+      st.questions.forEach(function (q) {
+        modBreakdown[q.mod].total += 1;
+        const chosen = st.answers[q.id];
+        const isCorrect = chosen === q.ans;
+        if (isCorrect) {
+          score += 1;
+          modBreakdown[q.mod].ok += 1;
+        }
+        if (chosen !== undefined) {
+          appState.stats.totalAttempts += 1;
+          if (isCorrect) appState.stats.totalCorrect += 1;
+          appState.stats.answeredIds[q.id] = { correct: isCorrect, mod: q.mod };
+        }
+      });
+
+      const total = st.questions.length;
+      const pct = Math.round((score / total) * 100);
+      const passed = pct >= 70;
+      const now = new Date();
+      const dateLabel = now.toLocaleDateString(`es-ES`) + ` ` + now.toLocaleTimeString(`es-ES`, { hour: `2-digit`, minute: `2-digit` });
+
+      appState.stats.history.unshift({
+        date: dateLabel,
+        mode: kind === `official` ? `Oficial` : `Simulacro`,
+        score: score,
+        total: total,
+        pct: pct,
+        passed: passed,
+        timeSec: st.elapsedSec
+      });
+      if (appState.stats.history.length > 25) appState.stats.history.length = 25;
+      persistState();
+
+      const arena = document.getElementById(kind + `-arena`);
+      const resBox = document.getElementById(kind + `-results`);
+      if (arena) arena.classList.add(`hidden`);
+      if (!resBox) return;
+      resBox.classList.remove(`hidden`);
+
+      renderExamResults(kind, resBox, st, score, total, pct, passed, modBreakdown);
+    }
+
+    function renderExamResults(kind, container, st, score, total, pct, passed, modBreakdown) {
+      const letters = [`A`, `B`, `C`, `D`];
+      const errorsCount = total - score;
+      const statusChip = kind === `official`
+        ? (passed ? `<span class="chip chip-sage">CALIFICACIÓN FINAL: APTO (≥ 70 %)</span>` : `<span class="chip chip-error">CALIFICACIÓN FINAL: NO APTO (&lt; 70 %)</span>`)
+        : (passed ? `<span class="chip chip-sage">SUPERADO (${pct} %)</span>` : `<span class="chip chip-amber">POR DEBAJO DEL 70 % (${pct} %)</span>`);
+
+      let breakdownRows = ``;
+      Object.keys(MODULES).forEach(function (mKey) {
+        const b = modBreakdown[mKey];
+        if (b.total === 0) return;
+        const mpct = Math.round((b.ok / b.total) * 100);
+        const mChip = mpct >= 70 ? `chip-sage` : `chip-error`;
+        breakdownRows += `
+          <tr>
+            <td><strong>${mKey}</strong> · ${escapeHtml(MODULES[mKey].name)}</td>
+            <td class="num">${b.ok} / ${b.total}</td>
+            <td class="num"><span class="chip ${mChip}">${mpct} %</span></td>
+          </tr>
+        `;
+      });
+
+      const reviewCards = st.questions.map(function (q, idx) {
+        const chosen = st.answers[q.id];
+        const isOk = chosen === q.ans;
+        const chosenText = chosen === undefined ? `Sin responder` : (letters[chosen] + `. ` + q.opts[chosen]);
+        const rightText = letters[q.ans] + `. ` + q.opts[q.ans];
+        return `
+          <article class="review-card ${isOk ? `is-pass` : `is-fail`}" data-status="${isOk ? `ok` : `err`}">
+            <div style="display: flex; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="data-label">#${idx + 1} · ${q.mod} · ${escapeHtml(q.topic)}</span>
+              <span class="chip ${isOk ? `chip-sage` : `chip-error`}">${isOk ? `Correcta` : `Error`}</span>
+            </div>
+            <strong>${escapeHtml(q.q)}</strong>
+            <div style="font-size: 0.875rem;">
+              <div><strong>Tu respuesta:</strong> ${escapeHtml(chosenText)}</div>
+              ${!isOk ? `<div style="color: var(--tertiary);"><strong>Respuesta correcta:</strong> ${escapeHtml(rightText)}</div>` : ``}
+            </div>
+            <div class="rationale-item is-right">
+              <strong>Justificación técnica:</strong> ${escapeHtml(q.why[q.ans])}
+              ${chosen !== undefined && !isOk ? `<br><strong>Por qué falla la elegida:</strong> ${escapeHtml(q.why[chosen])}` : ``}
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); flex-wrap: wrap;">
+            <div>
+              <div class="data-label">${kind === `official` ? `Acta de evaluación sumativa` : `Resultados del simulacro`}</div>
+              <h2 class="section-title">${score} de ${total} aciertos (${pct} %)</h2>
+              ${statusChip}
+            </div>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button class="btn btn-secondary" type="button" onclick="resetExamToConfig('${kind}')">Nueva prueba</button>
+              <button class="btn btn-primary" type="button" onclick="switchView('dashboard')">Ver estadísticas</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="well">
+              <div class="data-label">Aciertos</div>
+              <div class="metric-value">${score}</div>
+            </div>
+            <div class="well">
+              <div class="data-label">Errores / Blanco</div>
+              <div class="metric-value">${errorsCount}</div>
+            </div>
+            <div class="well">
+              <div class="data-label">Tiempo empleado</div>
+              <div class="metric-value">${formatTime(st.elapsedSec)}</div>
+            </div>
+            <div class="well">
+              <div class="data-label">Umbral oficial</div>
+              <div class="metric-value">70 %</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="data-label" style="margin-bottom: var(--space-xs);">Desglose por competencias (M1–M5)</div>
+            <table class="data-table">
+              <thead><tr><th>Competencia / Módulo</th><th class="num">Aciertos</th><th class="num">Porcentaje</th></tr></thead>
+              <tbody>${breakdownRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+            <div>
+              <div class="data-label">Revisión técnica post-examen</div>
+              <h3 class="subhead" style="margin: 0;">Justificación de respuestas y errores</h3>
+            </div>
+            <div style="display: flex; gap: var(--space-sm);">
+              <button type="button" class="btn btn-secondary" onclick="filterReviewCards('${kind}', 'all')">Todas (${total})</button>
+              <button type="button" class="btn btn-danger" onclick="filterReviewCards('${kind}', 'err')">Solo errores (${errorsCount})</button>
+            </div>
+          </div>
+          <div id="${kind}-review-list" style="display: grid; gap: var(--space-md);">${reviewCards}</div>
+        </div>
+      `;
+    }
+
+    function filterReviewCards(kind, mode) {
+      const list = document.getElementById(kind + `-review-list`);
+      if (!list) return;
+      const cards = list.querySelectorAll(`.review-card`);
+      cards.forEach(function (card) {
+        if (mode === `all` || card.dataset.status === `err`) {
+          card.classList.remove(`hidden`);
+        } else {
+          card.classList.add(`hidden`);
+        }
+      });
+    }
+
+    function resetExamToConfig(kind) {
+      const resBox = document.getElementById(kind + `-results`);
+      if (resBox) resBox.classList.add(`hidden`);
+      if (kind === `sim`) {
+        const cfg = document.getElementById(`sim-config`);
+        if (cfg) cfg.classList.remove(`hidden`);
+      } else {
+        const intro = document.getElementById(`official-intro`);
+        if (intro) intro.classList.remove(`hidden`);
+      }
+    }
+
+    // =========================================================================
+    // 8. MODO FLASHCARDS DE REPASO
+    // =========================================================================
+    function initFlashcards() {
+      const modSel = document.getElementById(`fc-module`);
+      const filterSel = document.getElementById(`fc-filter`);
+      const modVal = modSel ? modSel.value : `ALL`;
+      const filterVal = filterSel ? filterSel.value : `all`;
+
+      let pool = QUESTION_BANK.filter(function (q) {
+        return modVal === `ALL` || q.mod === modVal;
+      });
+      if (filterVal === `mastered`) {
+        pool = pool.filter(function (q) { return Boolean(appState.flashcards.mastered[q.id]); });
+      } else if (filterVal === `review`) {
+        pool = pool.filter(function (q) { return !appState.flashcards.mastered[q.id]; });
+      }
+
+      fcState.list = pool;
+      fcState.idx = 0;
+      fcState.revealed = false;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      if (fcState.list.length > 1) {
+        fcState.list = shuffleArray(fcState.list);
+        fcState.idx = 0;
+        fcState.revealed = false;
+        renderFlashcard();
+      }
+    }
+
+    function renderFlashcard() {
+      const container = document.getElementById(`fc-stage-container`);
+      if (!container) return;
+
+      if (fcState.list.length === 0) {
+        container.innerHTML = `
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="data-label">Mazo vacío</div>
+            <h3 class="subhead" style="margin: 0;">No hay tarjetas para este filtro</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">Cambia el filtro de estudio a "Todas las tarjetas" para repasar el módulo completo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const q = fcState.list[fcState.idx];
+      const modInfo = MODULES[q.mod];
+      const isMastered = Boolean(appState.flashcards.mastered[q.id]);
+      const total = fcState.list.length;
+
+      container.innerHTML = `
+        <div class="exam-header">
+          <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="chip chip-cyan">${modInfo.code} · ${escapeHtml(modInfo.name)}</span>
+            <span class="chip ${isMastered ? `chip-sage` : `chip-amber`}">${isMastered ? `Dominada` : `En repaso`}</span>
+          </div>
+          <span class="data-label">Tarjeta ${fcState.idx + 1} de ${total}</span>
+        </div>
+
+        <div class="flashcard-stage">
+          <div class="flashcard" role="button" tabindex="0" onclick="toggleFlashcard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFlashcard();}">
+            <div>
+              <div class="data-label">${escapeHtml(q.topic)} · Pulsa para ${fcState.revealed ? `ocultar` : `revelar`} respuesta</div>
+              <div class="flashcard-q" style="margin-top: var(--space-sm);">${escapeHtml(q.q)}</div>
+            </div>
+            ${fcState.revealed ? `
+              <div class="flashcard-a">
+                <div class="data-label" style="color: var(--tertiary);">Respuesta clave</div>
+                <div><strong>${escapeHtml(q.opts[q.ans])}</strong></div>
+                <div style="font-size: 0.9rem; color: var(--on-surface-variant);">${escapeHtml(q.why[q.ans])}</div>
+              </div>
+            ` : `
+              <div class="data-label">Haz clic sobre la tarjeta para comprobar tu respuesta…</div>
+            `}
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+          <div style="display: flex; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" ${fcState.idx === 0 ? `disabled` : ``} onclick="moveFlashcard(-1)">Anterior</button>
+            <button type="button" class="btn btn-secondary" ${fcState.idx >= total - 1 ? `disabled` : ``} onclick="moveFlashcard(1)">Siguiente</button>
+          </div>
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" onclick="toggleFlashcard()">${fcState.revealed ? `Ocultar respuesta` : `Revelar respuesta`}</button>
+            <button type="button" class="btn ${isMastered ? `btn-secondary` : `btn-primary`}" onclick="markFlashcard(${!isMastered})">
+              ${isMastered ? `Marcar para repasar` : `Marcar como dominada`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFlashcard() {
+      fcState.revealed = !fcState.revealed;
+      renderFlashcard();
+    }
+
+    function moveFlashcard(delta) {
+      const next = fcState.idx + delta;
+      if (next >= 0 && next < fcState.list.length) {
+        fcState.idx = next;
+        fcState.revealed = false;
+        renderFlashcard();
+      }
+    }
+
+    function markFlashcard(mastered) {
+      const q = fcState.list[fcState.idx];
+      if (!q) return;
+      if (mastered) {
+        appState.flashcards.mastered[q.id] = true;
+        delete appState.flashcards.review[q.id];
+      } else {
+        delete appState.flashcards.mastered[q.id];
+        appState.flashcards.review[q.id] = true;
+      }
+      persistState();
+      if (fcState.idx < fcState.list.length - 1) fcState.idx += 1;
+      fcState.revealed = false;
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // 9. EXPORTACIÓN CSV Y REINICIO SEGURO (SIN CONFIRM/ALERT)
+    // =========================================================================
+    function exportProgressCSV() {
+      const lines = [`Fecha,Modalidad,Aciertos,Total,Porcentaje,Resultado,TiempoSeg`];
+      (appState.stats.history || []).forEach(function (h) {
+        const res = h.passed ? `APTO` : `NO APTO`;
+        lines.push(`"${h.date}","${h.mode}",${h.score},${h.total},${h.pct},${res},${h.timeSec}`);
+      });
+      if (lines.length === 1) {
+        lines.push(`"Sin intentos registrados","-",0,0,0,"-",0`);
+      }
+      const csv = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `resultados_ctrd0031.csv`
+        });
+      } else {
+        const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `resultados_ctrd0031.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar progreso`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar progreso`;
+      appState = cloneDefault();
+      persistState();
+      renderDashboard();
+      if (currentView === `practice`) initPracticeMode();
+      if (currentView === `flashcards`) initFlashcards();
+    }
+
+    // =========================================================================
+    // 10. INICIALIZACIÓN DE LA APLICACIÓN
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.stats) {
+            appState = saved;
+            if (!appState.stats.answeredIds) appState.stats.answeredIds = {};
+            if (!appState.stats.history) appState.stats.history = [];
+            if (!appState.flashcards) appState.flashcards = { mastered: {}, review: {} };
+          }
+        }
+      } catch (e) {
+        appState = cloneDefault();
+      }
+
+      renderDashboard();
+      startSessionClock();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
